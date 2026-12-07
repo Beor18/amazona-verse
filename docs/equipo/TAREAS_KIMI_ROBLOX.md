@@ -1,0 +1,78 @@
+# TAREAS_KIMI_ROBLOX · Amazona Verse en Roblox
+
+**Encargo de Kelvin (7-dic):**
+- Adaptar Amazona Verse a Roblox para que **genere dinero**.
+- Lo arma **Kimi** en las PC con Windows, donde corre Roblox Studio.
+- La coordinadora (Claude Code) deja aquí de dónde sacar todo.
+- Kelvin aprueba instalar Roblox Studio, Rojo y Blender en esas PC para esta tarea.
+
+## Reglas (siempre)
+- **Cuenta:**
+  - Todo va en la cuenta de Roblox de **Kelvin** y en un **grupo de Roblox de Kelvin** (Amazona Verse). Así el dinero y los derechos quedan a su nombre.
+  - Nada en cuentas personales de agentes.
+  - Las claves y las cookies no van en el repo ni en mensajes.
+- **Vittata no cambia.** Se convierte el mismo modelo y la misma piel. Solo se le añade lo que Roblox necesita (esqueleto y animaciones) sin cambiar su forma.
+- **Para niños.**
+  - Nada de cajas sorpresa, ruletas ni compras al azar.
+  - Nada de presión para comprar: ni contadores, ni «última oportunidad», ni ventaja pagada en los duelos.
+  - Lo que se vende se ve antes de comprarlo.
+- **Licencias:**
+  - Se puede usar todo lo de Kelvin: las cotorras (tus .blend, `vittata.glb`, las pieles), los personajes, la música de Suno de su plan y la historia.
+  - **No subas** los templos ni los árboles de KitBash3D y Archmodels hasta que Kelvin confirme que la licencia permite usarlos en Roblox (`docs/ASSET_AUDIT.md`).
+  - Tampoco las cotorras cosplay (Mario, Joker…).
+  - Los edificios del mapa se rehacen low-poly en estilo vibrant toon.
+- **Bandera de Puerto Rico** fiel (`docs/BANDERA_PR_GUIA.md`). Datos educativos con fuente.
+- **Decisiones de Kelvin:** los precios en Robux, publicar el juego como público y cualquier gasto, incluidos los anuncios en Roblox. Kimi propone y Kelvin dice sí.
+
+## De dónde sacar todo (repo Beor18/amazona-verse)
+| Qué | Dónde | Cómo pasarlo a Roblox |
+|---|---|---|
+| Vittata | `assets/models/vittata.glb` (y `vittata_base_lod1.glb`, más liviano) | En Blender: importar el .glb, revisar el rig, exportar FBX y subir con el importador 3D de Studio |
+| Pieles de las 36 especies (Iguaca, la Abuela y el Papá son *A. vittata*) | `assets/textures/pieles/*.jpg`; datos en `content/comun/especies.js` | SurfaceAppearance o textura por especie, reduciendo al tamaño máximo de Roblox |
+| Personajes (Ingeniera, Tuerca, Chispa, Maestro Moon, Constructor, Guardián del vuelo, Máquina del puerto) | `assets/models/personajes/*.glb`; fichas en `content/comun/personajes_v18.js`; retratos en `assets/retratos/v18/` | Igual que Vittata (NPC con animación de reposo y de hablar) |
+| Ropa y accesorios | `assets/models/ropa/*.glb` | Accesorios de la cotorra (para vender, ver «Dinero») |
+| Entorno (sin KitBash ni Archmodels) | `assets/models/entorno/`, `assets/models/mapa/` | Revisar uno por uno y aligerar |
+| Historia, misiones y diálogos (ES y EN) | `docs/STORY_BIBLE.md`, `docs/CANON_REGISTRY.md`, `content/cap1/*.js`, `content/cap1/dialogos_cap1.json` | Se copian como tablas Luau (ModuleScripts) |
+| Reglas de los minijuegos | `src/game/` (Carrera de las nubes, Duelo, Pesca, Construir, Escondite, Minigolf…) | Leer la lógica JS y reescribirla en Luau, multijugador |
+| Música y efectos | `assets/audio/`, `assets/audio/sfx/sonidos.json`, `docs/BANDA_SONORA.md` | Subir como Audio de Roblox (verificar que el plan de Suno lo permite) |
+| Estilo del mapa | `docs/img/referencia_mapa_kelvin.jpg`, `docs/equipo/MAPA_REFERENCIA.md` | Guía para rehacer Villa Raíz |
+| Logo | `web/` (logo actual), `docs/img/referencia_logo_antes.jpg` | Icono y miniaturas del juego |
+| Serie (personajes de Higgsfield, si ya están) | `docs/serie/` | Mismas caras y fichas, para que juego y serie se vean iguales |
+
+**Código:**
+- En el repo, carpeta nueva `roblox/` con un proyecto **Rojo**: `default.project.json` y `src/` en Luau.
+- Así el código queda en git y no solo dentro de Studio.
+- Kimi trabaja solo en `roblox/` y en este archivo. No toques `src/`, `sitio/` ni el juego web.
+
+## Fases
+- [ ] **R1 · Prueba jugable (vertical slice).**
+  - Una isla de Villa Raíz.
+  - Vittata como personaje del jugador: caminar, volar y posarse.
+  - Un minijuego **para 2 a 4 jugadores**: la Carrera de las nubes.
+  - Un NPC con diálogo (Iguaca o Tuerca).
+  - Acabado: video corto o capturas para Kelvin, y el lugar en **privado**.
+- [ ] **R2 · Dinero, con una propuesta para que Kelvin la apruebe.**
+  - **Pases de juego cosméticos:** plumajes de las 36 especies, ropa de `assets/models/ropa/` y estelas de vuelo. Solo se ven, no dan ventaja.
+  - **Premium Payouts:** Roblox paga según el tiempo que juegan los miembros Premium. Es la vía principal: un juego que engancha gana sin vender nada.
+  - **Servidores privados** de pago, para jugar en familia o con la escuela.
+  - **Accesorios UGC de Vittata para el avatar**, más adelante; requiere ser creador UGC.
+  - **DevEx:** cambiar Robux por dólares. Verifica los requisitos actuales en la página oficial de Roblox y anótalos.
+  - Entrega una tabla con cada producto, su precio propuesto en Robux y por qué no presiona a los niños.
+- [ ] **R3 · Juego base.**
+  - Los minijuegos multijugador más fuertes: Duelo, Construir, Escondite y Pesca.
+  - Mis cotorras con las 36 especies, y el capítulo 1 de la historia.
+  - Guardado con DataStore.
+- [ ] **R4 · Lanzamiento, con el «sí» de Kelvin.**
+  - Cuestionario de madurez (para todas las edades) y chat seguro.
+  - Icono, miniaturas, descripción en ES y EN, y página del grupo.
+  - Pasar a público solo cuando Kelvin lo apruebe.
+
+## Al avanzar
+- Commits pequeños solo de `roblox/` y de este archivo, con `git pull --rebase` antes de cada push.
+- Registra el trabajo en `docs/equipo/REGISTRO_TAREAS.md`.
+- Al cerrar cada fase:
+  - marca la casilla con el commit y una línea de resultado;
+  - avisa a Kelvin en 3 líneas, sobre todo cuando le toque decidir: precios, publicar o licencias.
+
+## Bitácora
+- 7-dic · La coordinadora abre la tarea por encargo de Kelvin. Empieza por R1.
