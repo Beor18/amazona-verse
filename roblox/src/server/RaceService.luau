@@ -144,12 +144,15 @@ local function startRace()
     local validParticipants = {}
     for index, participant in ipairs(state.Participants) do
         local startCFrame = CourseData.RaceStarts[((index - 1) % #CourseData.RaceStarts) + 1]
-        if CharacterService.teleport(participant.Player, startCFrame) then
+        local teleported = CharacterService.teleport(participant.Player, startCFrame)
+        if teleported and CharacterService.setFlight(participant.Player, true) then
             participant.Checkpoint = 0
             participant.Place = nil
             participant.FinishTime = nil
-            CharacterService.setFlight(participant.Player, true)
             table.insert(validParticipants, participant)
+        else
+            CharacterService.returnToIsland(participant.Player, index)
+            remotes.Notice:FireClient(participant.Player, "no_character")
         end
     end
     state.Participants = validParticipants
@@ -238,10 +241,16 @@ function RaceService.start(remoteTable, characterService)
     end
 
     Players.PlayerRemoving:Connect(function(player)
-        local wasRacing = state.Phase == "Racing" or state.Phase == "Countdown"
         if removeParticipant(player) then
-            if wasRacing and #state.Participants == 0 then
+            local count = #state.Participants
+            if count == 0 and state.Phase ~= "Idle" then
                 clearRace()
+            elseif state.Phase == "Racing" and RaceRules.shouldEndRace(count) then
+                finishRace()
+            elseif state.Phase == "Countdown" and RaceRules.shouldCancelLobby(count) then
+                state.Phase = "Idle"
+                state.EndsAt = 0
+                broadcast()
             else
                 beginLobbyIfReady()
                 broadcast()

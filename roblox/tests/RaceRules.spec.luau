@@ -76,6 +76,13 @@ test("cancela la sala si queda menos de dos", function()
     equal(RaceRules.shouldCancelLobby(2), false, "dos")
 end)
 
+test("termina una carrera que queda por debajo del mínimo", function()
+    equal(RaceRules.shouldEndRace(0), true, "sin participantes")
+    equal(RaceRules.shouldEndRace(1), true, "un participante")
+    equal(RaceRules.shouldEndRace(2), false, "dos participantes")
+    equal(RaceRules.shouldEndRace(4), false, "cuatro participantes")
+end)
+
 test("acepta únicamente el siguiente banderín dentro del radio", function()
     local current, finished, accepted = RaceRules.advanceCheckpoint(0, 1, 10, 10, 5)
     equal(current, 1, "avance")

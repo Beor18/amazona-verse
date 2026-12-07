@@ -26,6 +26,10 @@ function RaceRules.shouldCancelLobby(participantCount: number): boolean
     return participantCount < Config.MinRacePlayers
 end
 
+function RaceRules.shouldEndRace(participantCount: number): boolean
+    return participantCount < Config.MinRacePlayers
+end
+
 function RaceRules.advanceCheckpoint(
     currentCheckpoint: number,
     targetCheckpoint: number,

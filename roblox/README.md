@@ -5,7 +5,7 @@ Prueba jugable privada de **Villa Raíz**: Vittata puede caminar, volar y posars
 ## Estado
 
 - Implementados en código: isla procedural propia, vuelo de servidor, controles de teclado y tactiles, carrera 2–4, resultados, diálogo ES/EN y avisos.
-- Validado fuera de Studio: 14 pruebas de reglas, formato/sintaxis con StyLua y compilación con Rojo.
+- Validado fuera de Studio: 15 pruebas de reglas, formato/sintaxis con StyLua y compilación con Rojo.
 - Convertidos y reimportados con Blender 4.2.9: Vittata conserva 15.278 vértices usados, 28.268 polígonos, 60 huesos y 5 acciones; Tuerca conserva 17 mallas y sus animaciones. La piel se lee a 1024×1024 mediante una ruta relativa portable.
 - **R1 no está cerrada todavía.** Faltan importar los modelos originales en Studio, comprobar el juego con 2–4 clientes, obtener capturas/video y guardar el lugar privado en la cuenta/grupo de Kelvin.
 
@@ -30,6 +30,7 @@ Desde `roblox/`:
 ```powershell
 lune run tests/RaceRules.spec.luau
 stylua --check src tests
+New-Item -ItemType Directory -Force build | Out-Null
 rojo build default.project.json --output build/AmazonaVerseR1.rbxlx
 ```
 
