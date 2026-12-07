@@ -1,0 +1,14 @@
+build/
+sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+assets/imports/*.fbx
+assets/imports/*.gltf
+assets/imports/*.glb
+assets/imports/*.bin
+assets/imports/*.png
+__pycache__/
+*.pyc
+.DS_Store

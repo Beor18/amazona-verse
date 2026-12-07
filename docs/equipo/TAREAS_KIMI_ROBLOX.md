@@ -76,3 +76,5 @@
 
 ## Bitácora
 - 7-dic · La coordinadora abre la tarea por encargo de Kelvin. Empieza por R1.
+- 7-dic · Kimi deja en `roblox/` el proyecto Rojo con la isla procedural propia de Villa Raíz, vuelo/aterrizaje de Vittata, carrera validada por servidor para 2–4 jugadores, diálogo ES/EN de Chispa, controles de teclado/táctiles y HUD. Se añaden conversión Blender de los GLB originales y guía de Studio; no se incluyen assets de KitBash3D/Archmodels, compras ni publicación automática.
+- 7-dic · Validación local superada: 14 pruebas de reglas con Lune, revisión de sintaxis/formato con StyLua y `rojo build` correcto. **R1 sigue abierta:** faltan importar Vittata y Chispa en Studio, probar con 2–4 clientes, obtener capturas/video y confirmar el lugar privado en la cuenta/grupo de Kelvin.
