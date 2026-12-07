@@ -170,37 +170,90 @@ local function buildCloud(parent: Instance, position: Vector3, scale: number)
     end
 end
 
-local function buildRing(parent: Instance, index: number, position: Vector3, lookAt: Vector3, isFinish: boolean): Model
+local function buildCloudFlag(
+    parent: Instance,
+    index: number,
+    position: Vector3,
+    lookAt: Vector3,
+    isFinish: boolean
+): Model
     local model = Instance.new("Model")
     model.Name = if isFinish then "Meta" else string.format("Banderin%d", index)
     model:SetAttribute("Checkpoint", index)
     model.Parent = parent
 
-    local radius = if isFinish then 13 else 11
-    local segmentCount = 16
     local color = if isFinish then COLORS.Gold else COLORS.Sky
-    local ringCFrame = CFrame.lookAt(position, lookAt)
-    for segment = 1, segmentCount do
-        local angle = (segment / segmentCount) * math.pi * 2
-        local x = math.cos(angle) * radius
-        local y = math.sin(angle) * radius
-        local length = 2 * math.pi * radius / segmentCount * 0.88
-        local piece = block(
-            model,
-            "Segmento" .. segment,
-            Vector3.new(length, 0.85, 0.85),
-            ringCFrame * CFrame.new(x, y, 0) * CFrame.Angles(0, 0, angle + math.pi / 2),
-            color
-        )
-        piece.Material = Enum.Material.Neon
-        piece.CanCollide = false
-    end
-
+    local flagCFrame = CFrame.lookAt(position, lookAt)
     local marker = block(model, "Referencia", Vector3.new(0.2, 0.2, 0.2), CFrame.new(position), color)
     marker.Transparency = 1
     marker.CanCollide = false
     marker.CanQuery = false
     model.PrimaryPart = marker
+
+    local pole = uprightCylinder(model, "Asta", 11, 0.45, position, COLORS.White)
+    pole.CanCollide = false
+    local finial = ball(model, "Remate", Vector3.new(1, 1, 1), CFrame.new(position + Vector3.new(0, 5.8, 0)), color)
+    finial.Material = Enum.Material.Neon
+    finial.CanCollide = false
+
+    local flag = block(model, "Bandera", Vector3.new(6.4, 3.1, 0.35), flagCFrame * CFrame.new(3.4, 3.7, 0), color)
+    flag.CanCollide = false
+    local stripe = block(
+        model,
+        "Franja",
+        Vector3.new(5.8, 0.35, 0.39),
+        flagCFrame * CFrame.new(3.4, 3.7, 0),
+        if isFinish then COLORS.White else COLORS.Gold
+    )
+    stripe.Material = Enum.Material.Neon
+    stripe.CanCollide = false
+
+    for puffIndex, offset in ipairs({
+        Vector3.new(-3.5, -5.2, 0),
+        Vector3.new(0, -4.5, 0),
+        Vector3.new(3.5, -5.2, 0),
+        Vector3.new(0.8, -5.4, 2.5),
+    }) do
+        local puff =
+            ball(model, "Nube" .. puffIndex, Vector3.new(7.5, 4.5, 6), CFrame.new(position + offset), COLORS.White)
+        puff.CanCollide = false
+        puff.Transparency = 0.08
+    end
+
+    local gui = Instance.new("BillboardGui")
+    gui.Name = "Rotulo"
+    gui.Size = UDim2.fromOffset(170, 42)
+    gui.StudsOffset = Vector3.new(0, 8, 0)
+    gui.AlwaysOnTop = true
+    gui.MaxDistance = 300
+    gui.Parent = marker
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.fromScale(1, 1)
+    text.BackgroundColor3 = COLORS.RockDark
+    text.BackgroundTransparency = 0.18
+    text.TextColor3 = if isFinish then COLORS.Gold else COLORS.White
+    text.Font = Enum.Font.FredokaOne
+    text.TextScaled = true
+    text.Text = if isFinish then "META · 5" else string.format("BANDERÍN · %d", index)
+    text.Parent = gui
+    local rounded = Instance.new("UICorner")
+    rounded.CornerRadius = UDim.new(0, 10)
+    rounded.Parent = text
+
+    local sparkles = Instance.new("ParticleEmitter")
+    sparkles.Name = "Destellos"
+    sparkles.Color = ColorSequence.new(color)
+    sparkles.LightEmission = 0.55
+    sparkles.Lifetime = NumberRange.new(1.2, 2)
+    sparkles.Rate = 5
+    sparkles.Size = NumberSequence.new(0.3)
+    sparkles.Speed = NumberRange.new(0.4, 0.8)
+    sparkles.SpreadAngle = Vector2.new(35, 35)
+    sparkles.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.25),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    sparkles.Parent = marker
     return model
 end
 
@@ -305,11 +358,11 @@ function IslandBuilder.build(): Folder
 
     sign(island, "CartelVilla", Vector3.new(-10, 4, -18), "VILLA RAÍZ", COLORS.Wood)
     sign(island, "CartelCarrera", Vector3.new(24, 4, -18), "CARRERA\n2–4 COTORRAS", COLORS.Sky)
-    uprightCylinder(island, "PlazaChispa", 0.4, 15, CourseData.ChispaPosition - Vector3.new(0, 0.2, 0), COLORS.Gold)
+    uprightCylinder(island, "PlazaTuerca", 0.4, 15, CourseData.TuercaPosition - Vector3.new(0, 0.2, 0), COLORS.Gold)
 
     for index, checkpoint in ipairs(CourseData.Checkpoints) do
         local nextCheckpoint = CourseData.Checkpoints[math.min(index + 1, #CourseData.Checkpoints)]
-        buildRing(course, index, checkpoint.Position, nextCheckpoint.Position, index == #CourseData.Checkpoints)
+        buildCloudFlag(course, index, checkpoint.Position, nextCheckpoint.Position, index == #CourseData.Checkpoints)
     end
 
     buildCloud(course, Vector3.new(0, 38, -92), 1.4)

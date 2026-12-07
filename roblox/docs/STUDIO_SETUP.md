@@ -33,16 +33,18 @@ blender --background --python roblox/tools/convert_models.py
 
 Orígenes, sin cambios de malla ni de piel:
 
-- Vittata: `assets/models/vittata_base_lod1.glb`.
-- Chispa: `assets/models/personajes/chispa.glb`.
+- Vittata: `assets/models/vittata.glb`.
+- Tuerca: `assets/models/personajes/tuerca.glb`.
 
 Salidas generadas e ignoradas por git:
 
 - `roblox/assets/imports/Vittata.fbx`
-- `roblox/assets/imports/Chispa.fbx`
-- Texturas copiadas por el exportador, si las hay.
+- `roblox/assets/imports/Tuerca.fbx`
+- `roblox/assets/imports/Vittata_textures/00_cuerpo_Base_color_mejorada.jpg`: piel original, sin recomprimir.
 
-El script no retocha los GLB, no inventa personajes y no añade huesos si el original no los trae. Si algún archivo falta o el rig necesita revisión, detén la importación y resuélvelo sobre una copia de trabajo; nunca reemplaces a Vittata por otro modelo.
+El script reimporta cada FBX en una escena limpia y falla si cambian los vértices de superficie, polígonos o armaduras, si desaparecen todas las animaciones o si no puede leer la piel. También sustituye rutas absolutas por rutas relativas portables. Mantén `Vittata.fbx` y la carpeta `Vittata_textures/` juntos al copiarlos a Windows.
+
+El script no retocha los GLB, no inventa personajes y no añade huesos. Vittata conserva su rig de 60 huesos y sus cinco acciones; Tuerca no trae armadura y se conserva como modelo rígido animado por nodos. Si algún archivo falta o el rig necesita revisión, detén la importación y resuélvelo sobre una copia de trabajo; nunca reemplaces a Vittata por otro modelo.
 
 ## 3. Importar en Studio
 
@@ -53,12 +55,12 @@ Para cada FBX:
 3. Importa como modelo con sus texturas. Si el importador crea varias piezas raíz, agrúpalas bajo un único `Model`, sin cambiar su forma.
 4. Coloca el modelo bajo `ReplicatedStorage.Assets` y nombra la raíz exactamente:
    - `Vittata`
-   - `Chispa`
+   - `Tuerca`
 5. No los dejes dentro de `Workspace`; el servidor los clona donde corresponde. No vuelvas a sincronizar un árbol que sustituya `Assets`: su configuración conserva estas instancias manuales.
 
-El código ajusta solamente la escala general de instancia para Roblox (3,6 studs de alto en Vittata y 3,2 en Chispa), sin editar su geometría o textura. El avatar predeterminado se oculta cuando Vittata se aplica correctamente.
+El código ajusta solamente la escala general de instancia para Roblox (3,6 studs de alto en Vittata y 3,2 en Tuerca), sin editar su geometría o textura. El avatar predeterminado se oculta cuando Vittata se aplica correctamente.
 
-**Diagnóstico:** si falta un modelo, la salida muestra un aviso. Chispa tendrá el rótulo «Modelo pendiente de importar» y el avatar de Vittata no se sustituirá por uno inventado. Ese estado sirve para diagnosticar, pero no cumple R1.
+**Diagnóstico:** si falta un modelo, la salida muestra un aviso. Tuerca tendrá el rótulo «Modelo pendiente de importar» y el avatar de Vittata no se sustituirá por uno inventado. Ese estado sirve para diagnosticar, pero no cumple R1.
 
 ## 4. Prueba multijugador obligatoria
 
@@ -86,7 +88,7 @@ En Studio usa **Test → Clients and Servers**. Repite con 2, 3 y 4 jugadores; a
 - [ ] Los puestos y tiempos se asignan una sola vez y aparecen en resultados.
 - [ ] Al terminar el tiempo o los participantes, todos regresan a Villa Raíz y la sala se reinicia.
 - [ ] La salida de un jugador no bloquea la siguiente carrera.
-- [ ] El ProximityPrompt de Chispa muestra sus tres diálogos en ES/EN y permite inscribirse.
+- [ ] El ProximityPrompt de Tuerca muestra sus dos diálogos originales en ES/EN y permite inscribirse.
 - [ ] Los botones táctiles funcionan en emulación móvil y no tapan el diálogo o la carrera.
 - [ ] La consola no muestra errores de scripts ni avisos de modelos ausentes.
 
@@ -98,7 +100,7 @@ Captura como mínimo:
 
 1. Vista general de Villa Raíz con sus edificios y árboles procedurales propios.
 2. Vittata caminando y volando, con la piel original reconocible.
-3. Chispa hablando.
+3. Tuerca hablando.
 4. Una carrera con 2–4 clientes visible, incluyendo banderines y resultados.
 
 Puedes entregar capturas PNG o un video corto. No uses imágenes de otro proyecto como si fueran esta prueba. Guarda las evidencias finales en `roblox/docs/capturas/` si se decide incluirlas en el repo; no incluyas datos de cuentas, cookies o identificadores privados en las imágenes.

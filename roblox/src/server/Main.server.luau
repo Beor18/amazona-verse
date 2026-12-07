@@ -13,5 +13,5 @@ RaceService.start(remotes, CharacterService)
 NpcService.start(remotes, world)
 
 print(
-    "[Amazona Verse R1] Villa Raíz, vuelo, carrera 2–4 y Chispa inicializados. Lugar privado; sin publicación automática."
+    "[Amazona Verse R1] Villa Raíz, vuelo, carrera 2–4 y Tuerca inicializados. Lugar privado; sin publicación automática."
 )

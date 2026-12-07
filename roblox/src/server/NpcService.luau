@@ -1,5 +1,4 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CourseData = require(ReplicatedStorage.Shared.CourseData)
@@ -7,25 +6,30 @@ local CourseData = require(ReplicatedStorage.Shared.CourseData)
 local NpcService = {}
 local lastDialogue = {}
 
+-- Textos originales de Tuerca, estado inventor: content/comun/personajes_v18.js (filas 81–104).
+-- Traducciones oficiales: content/cap1/en.js; no se inventan nuevas líneas de canon.
 local DIALOGUE = {
-    Name = "Chispa",
+    Name = "Tuerca",
     es = {
-        "¡Hola, plumitas! Soy Chispa, la más veloz de los Portales. ¿Una carrerita?",
-        "¡Cuatro banderines y de vuelta aquí! Podemos volar 2, 3 o 4 cotorras.",
-        "Cuando estés lista, pulsa «Unirme a la carrera». Sin premios sorpresa: solo volar y pasarlo bien.",
+        "Toda máquina merece una segunda vida. La mía ahora riega flores.",
+        "La próxima obra la miramos primero, ¿vale? Incluso las mías.",
     },
     en = {
-        "Hi, feathers! I'm Chispa, the fastest parrot in the Portals. Fancy a race?",
-        "Four flags and back here! We can fly with 2, 3 or 4 parrots.",
-        "When you are ready, press ‘Join the race’. No surprise prizes: just fly and have fun.",
+        "Every machine deserves a second life. Mine now waters flowers.",
+        "Next time we look before we build, okay? Even my inventions.",
     },
+}
+
+local HIDDEN_INVENTOR_MESHES = {
+    Capuchon = true,
+    Chaleco = true,
 }
 
 local function interactionPart(parent: Instance): BasePart
     local part = Instance.new("Part")
-    part.Name = "ChispaInteraction"
+    part.Name = "TuercaInteraction"
     part.Size = Vector3.new(4, 5, 4)
-    part.CFrame = CFrame.new(CourseData.ChispaPosition + Vector3.new(0, 2.5, 0))
+    part.CFrame = CFrame.new(CourseData.TuercaPosition + Vector3.new(0, 2.5, 0))
     part.Transparency = 1
     part.Anchored = true
     part.CanCollide = false
@@ -36,22 +40,27 @@ end
 
 local function addImportedModel(parent: Instance): boolean
     local assets = ReplicatedStorage:FindFirstChild("Assets")
-    local template = assets and assets:FindFirstChild("Chispa")
+    local template = assets and assets:FindFirstChild("Tuerca")
     if not template or not template:IsA("Model") then
         warn(
-            "[Amazona Verse R1] Falta ReplicatedStorage.Assets.Chispa; el NPC queda marcado como pendiente de importación."
+            "[Amazona Verse R1] Falta ReplicatedStorage.Assets.Tuerca; el NPC queda marcado como pendiente de importación."
         )
         return false
     end
 
     local model = template:Clone()
-    model.Name = "Chispa"
+    model.Name = "Tuerca"
+    model:SetAttribute("SourceAsset", "assets/models/personajes/tuerca.glb")
+    model:SetAttribute("Appearance", "inventor")
     for _, descendant in ipairs(model:GetDescendants()) do
         if descendant:IsA("BaseScript") then
             descendant:Destroy()
         elseif descendant:IsA("BasePart") then
             descendant.Anchored = true
             descendant.CanCollide = false
+            if HIDDEN_INVENTOR_MESHES[descendant.Name] then
+                descendant.Transparency = 1
+            end
         end
     end
     local _, bounds = model:GetBoundingBox()
@@ -60,7 +69,7 @@ local function addImportedModel(parent: Instance): boolean
             model:ScaleTo(3.2 / bounds.Y)
         end)
     end
-    model:PivotTo(CFrame.lookAt(CourseData.ChispaPosition, CourseData.ChispaPosition + Vector3.new(0, 0, -10)))
+    model:PivotTo(CFrame.lookAt(CourseData.TuercaPosition, CourseData.TuercaPosition + Vector3.new(0, 0, -10)))
     model.Parent = parent
     return true
 end
@@ -80,13 +89,13 @@ local function addMissingModelLabel(part: BasePart)
     label.TextColor3 = Color3.fromRGB(255, 230, 120)
     label.Font = Enum.Font.GothamBold
     label.TextSize = 16
-    label.Text = "Chispa\nModelo pendiente de importar"
+    label.Text = "Tuerca\nModelo pendiente de importar"
     label.Parent = gui
 end
 
 function NpcService.start(remoteTable, root: Folder)
     local model = Instance.new("Model")
-    model.Name = "ChispaNPC"
+    model.Name = "TuercaNPC"
     model.Parent = root
 
     local part = interactionPart(model)
@@ -96,9 +105,9 @@ function NpcService.start(remoteTable, root: Folder)
     end
 
     local prompt = Instance.new("ProximityPrompt")
-    prompt.Name = "HablarConChispa"
+    prompt.Name = "HablarConTuerca"
     prompt.ActionText = "Hablar"
-    prompt.ObjectText = "Chispa"
+    prompt.ObjectText = "Tuerca"
     prompt.HoldDuration = 0
     prompt.MaxActivationDistance = 14
     prompt.RequiresLineOfSight = false

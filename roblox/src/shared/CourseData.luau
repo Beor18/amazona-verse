@@ -18,7 +18,7 @@ local CourseData = {
         { Name = "Banderín 4", Position = Vector3.new(-75, 60, 25), Radius = 10 },
         { Name = "Meta", Position = Vector3.new(0, 45, -70), Radius = 11 },
     },
-    ChispaPosition = Vector3.new(16, 2, -10),
+    TuercaPosition = Vector3.new(16, 2, -10),
 }
 
 return table.freeze(CourseData)

@@ -4,11 +4,7 @@ sourcemap.json
 *.rbxlx
 *.rbxm
 *.rbxmx
-assets/imports/*.fbx
-assets/imports/*.gltf
-assets/imports/*.glb
-assets/imports/*.bin
-assets/imports/*.png
+assets/imports/
 __pycache__/
 *.pyc
 .DS_Store

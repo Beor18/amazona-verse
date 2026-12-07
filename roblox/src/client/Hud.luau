@@ -178,7 +178,7 @@ function Hud.start(remotes)
 
     local dialogue = panel(gui, "Dialogo", UDim2.fromOffset(570, 254), UDim2.new(0.5, -285, 1, -278))
     dialogue.Visible = false
-    local speaker = label(dialogue, "Nombre", strings.chispa, UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 8), 20)
+    local speaker = label(dialogue, "Nombre", strings.npcName, UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 8), 20)
     speaker.Font = Enum.Font.FredokaOne
     speaker.TextColor3 = COLORS.Gold
     local dialogueText = label(dialogue, "Texto", "", UDim2.new(1, -28, 0, 146), UDim2.fromOffset(14, 40), 16)
@@ -350,7 +350,7 @@ function Hud.start(remotes)
         if type(dialogueData) ~= "table" then
             return
         end
-        speaker.Text = if type(dialogueData.Name) == "string" then dialogueData.Name else strings.chispa
+        speaker.Text = if type(dialogueData.Name) == "string" then dialogueData.Name else strings.npcName
         local language = if string.sub(string.lower(player.LocaleId), 1, 2) == "es" then "es" else "en"
         local lines = dialogueData[language] or dialogueData.en
         if type(lines) ~= "table" then
