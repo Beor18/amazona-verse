@@ -1,4 +1,4 @@
-# R1 en Roblox Studio
+# R1 y expansión social en Roblox Studio
 
 Esta guía se ejecuta en la PC Windows, con la sesión de Roblox de Kelvin. No pegues cookies, claves ni tokens en archivos, comandos o mensajes.
 
@@ -94,6 +94,34 @@ En Studio usa **Test → Clients and Servers**. Repite con 2, 3 y 4 jugadores; a
 
 La carrera no otorga monedas, premios aleatorios ni ventajas. El temporizador es de juego, nunca una presión de compra.
 
+### Encargo de Tuerca, reparación y nidos
+
+- [ ] Al hablar con Tuerca, el segundo ProximityPrompt permite aceptar el encargo; el botón del HUD exige estar cerca.
+- [ ] Las tres piezas aparecen en la isla y solo se pueden recuperar dentro de su alcance.
+- [ ] Una pieza recuperada desaparece para todos y no vuelve a contarse.
+- [ ] Tras reunir las tres, el HUD pide volver con Tuerca; la reparación no se completa a distancia.
+- [ ] Al reparar, desaparecen las flores secas, aparecen agua y flores de colores y las aspas giran.
+- [ ] Cada jugador tiene un nido con su nombre y puede cambiar Hojas, Sol y Río después del encargo.
+- [ ] El cambio se ve en el nido correcto, no modifica a Vittata y no ofrece ninguna compra.
+- [ ] Un jugador que entra después de la reparación recibe el estado completado y también puede personalizar su nido.
+
+### Bandada de las nubes
+
+Repite con 2, 3 y 4 clientes y prueba una quinta inscripción.
+
+- [ ] Un jugador solo no inicia; el segundo abre la sala y el quinto recibe «bandada llena».
+- [ ] Al comenzar, todos aparecen en la salida de bandada con vuelo activo.
+- [ ] La nube compartida no avanza hasta que todas las integrantes la atraviesan volando.
+- [ ] Una integrante no puede marcar nubes futuras ni completar la actividad por todo el equipo.
+- [ ] Al terminar las cuatro nubes, todas regresan y desbloquean el color Bandada en sus propios nidos.
+- [ ] Si alguien sale y quedan dos o tres, la actividad continúa y reevalúa la nube actual.
+- [ ] Si queda una sola integrante, la bandada se cancela, regresa a la isla y permite reintentar.
+- [ ] Al agotarse el tiempo no se desbloquea el color y la actividad se reinicia.
+- [ ] Quien esté inscrito en la carrera no puede entrar a la bandada, y viceversa.
+- [ ] Los botones de encargo, nido y bandada funcionan con ratón y emulación táctil sin tapar los controles de vuelo.
+
+El encargo, el estilo del nido y el desbloqueo de Bandada son **solo de la sesión**. En un servidor nuevo deben poder completarse otra vez; no hay DataStore, monedas, compras ni premios aleatorios.
+
 ## 5. Capturas para Kelvin
 
 Captura como mínimo:
@@ -102,6 +130,8 @@ Captura como mínimo:
 2. Vittata caminando y volando, con la piel original reconocible.
 3. Tuerca hablando.
 4. Una carrera con 2–4 clientes visible, incluyendo banderines y resultados.
+5. El riego antes y después de la reparación, con las flores y las aspas visibles.
+6. Un nido personalizado y una bandada con la espera de todas las integrantes en una nube.
 
 Puedes entregar capturas PNG o un video corto. No uses imágenes de otro proyecto como si fueran esta prueba. Guarda las evidencias finales en `roblox/docs/capturas/` si se decide incluirlas en el repo; no incluyas datos de cuentas, cookies o identificadores privados en las imágenes.
 
@@ -116,3 +146,5 @@ Puedes entregar capturas PNG o un video corto. No uses imágenes de otro proyect
 ## 7. Criterio para cerrar R1
 
 Solo puede marcarse R1 cuando se hayan importado ambos modelos originales, superado la lista multijugador, entregado capturas/video y confirmado el lugar privado en la cuenta/grupo correctos. Las pruebas de Lune y el build de Rojo, por sí solos, no cierran la fase.
+
+La expansión social tampoco se considera validada en Studio hasta superar sus propias listas con 2, 3 y 4 clientes, el rechazo del quinto, las desconexiones y las capturas correspondientes. Esto no abre R2, R3 ni la publicación.

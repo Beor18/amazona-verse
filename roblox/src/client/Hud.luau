@@ -234,7 +234,9 @@ function Hud.start(remotes)
         local width = if camera then camera.ViewportSize.X else 1280
         local compact = width < 760
         racePanel.Size = UDim2.fromOffset(if compact then 286 else 334, 304)
-        racePanel.Position = if compact then UDim2.new(1, -302, 0, 94) else UDim2.new(1, -350, 0, 16)
+        racePanel.Position = if compact
+            then UDim2.new(1, -302, 0, if width < 620 then 352 else 94)
+            else UDim2.new(1, -350, 0, 16)
         titlePanel.Size = UDim2.fromOffset(if compact then 250 else 280, 70)
         notice.Size = UDim2.fromOffset(math.clamp(width - 32, 280, 520), 52)
         notice.Position = UDim2.new(0.5, -notice.Size.X.Offset / 2, 0, if compact then 16 else 96)
@@ -366,6 +368,7 @@ function Hud.start(remotes)
         race_full = "full",
         race_in_progress = "inProgress",
         leave_in_progress = "raceInProgress",
+        activity_busy = "activityBusy",
         already_joined = "alreadyJoined",
         not_joined = "notJoined",
         no_character = "noCharacter",

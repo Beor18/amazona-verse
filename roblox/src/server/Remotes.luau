@@ -35,6 +35,12 @@ function Remotes.ensure()
         FlightAction = remoteEvent(folder, Net.FlightAction),
         RaceAction = remoteEvent(folder, Net.RaceAction),
         RaceState = remoteEvent(folder, Net.RaceState),
+        MissionAction = remoteEvent(folder, Net.MissionAction),
+        MissionState = remoteEvent(folder, Net.MissionState),
+        NestAction = remoteEvent(folder, Net.NestAction),
+        NestState = remoteEvent(folder, Net.NestState),
+        FlockAction = remoteEvent(folder, Net.FlockAction),
+        FlockState = remoteEvent(folder, Net.FlockState),
         DialogueEvent = remoteEvent(folder, Net.DialogueEvent),
         Notice = remoteEvent(folder, Net.Notice),
     }

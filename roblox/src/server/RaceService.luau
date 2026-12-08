@@ -31,6 +31,7 @@ local function removeParticipant(player: Player)
     for index, participant in ipairs(state.Participants) do
         if participant.Player == player then
             table.remove(state.Participants, index)
+            player:SetAttribute("RaceActivity", false)
             return true
         end
     end
@@ -63,6 +64,9 @@ local function broadcast()
 end
 
 local function clearRace()
+    for _, participant in ipairs(state.Participants) do
+        participant.Player:SetAttribute("RaceActivity", false)
+    end
     state.Phase = "Idle"
     state.Participants = {}
     state.EndsAt = 0
@@ -85,6 +89,9 @@ local function beginLobbyIfReady()
 end
 
 function RaceService.requestJoin(player: Player): (boolean, string?)
+    if player:GetAttribute("FlockActivity") == true then
+        return false, "activity_busy"
+    end
     local count = #state.Participants
     local ok, reason = RaceRules.canJoin(state.Phase, count, participantFor(player) ~= nil)
     if not ok then
@@ -98,6 +105,7 @@ function RaceService.requestJoin(player: Player): (boolean, string?)
         FinishTime = nil,
         StartIndex = count + 1,
     })
+    player:SetAttribute("RaceActivity", true)
     if state.Phase == "Lobby" and count + 1 == Config.MaxRacePlayers then
         state.EndsAt = math.min(state.EndsAt, Workspace:GetServerTimeNow() + Config.RaceCountdownSeconds)
     end
@@ -151,6 +159,7 @@ local function startRace()
             participant.FinishTime = nil
             table.insert(validParticipants, participant)
         else
+            participant.Player:SetAttribute("RaceActivity", false)
             CharacterService.returnToIsland(participant.Player, index)
             remotes.Notice:FireClient(participant.Player, "no_character")
         end
