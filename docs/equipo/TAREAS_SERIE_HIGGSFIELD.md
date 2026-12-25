@@ -40,6 +40,20 @@
 
 Los .blend originales de Kelvin no están en el repo. Hoy no hacen falta.
 
+## Equipo desde el 25-dic (Kelvin: «llevar esto a monetizar, a crear esas mini series»)
+| Quién | Le toca | Espera a |
+|---|---|---|
+| **Coordinadora** (Claude Code) | Personajes en Higgsfield (hecho), toma de prueba, clips y montaje del piloto | «Sí» de Kelvin a los créditos |
+| **Claude web** | Una imagen clave por toma con GPT Image Unlimited en la web (0 créditos), con los personajes nuevos de `HIGGSFIELD_IDS.md`; diseño final de Iguaca, la Abuela y el Papá | Que Kelvin escoja piloto y A, B o C |
+| **Grok** | QA-253: Chispa, Moon y el Guardián con la cabeza en los pies en el juego, con su prueba. No publica: avisa a la coordinadora | Que Kelvin lo reactive |
+| **Kimi** | Roblox R1 en Studio, y después la tabla de dinero de R2 | PC con Windows y la cuenta de Roblox de Kelvin |
+
+Reglas nuevas para todos:
+- **Color: Vibrant Toon**, siempre, en personajes, fondos y tomas.
+- Vittata es de **verde intenso**, no lima. Lo que se hizo antes del 25-dic con el elemento viejo (propuestas S4 incluidas) puede tener el verde equivocado: compararlo con `docs/serie/personajes/vittata/hoja.jpg`.
+- **Tuerca es un mono**, no una persona.
+- El dinero, en `docs/serie/PLAN_MONETIZAR.md`.
+
 ## Fases
 - [x] **S1 · Paquete de personajes (gratis).** · `abef400` · 8 personajes × 4 vistas desde sus .glb y fichas en `docs/serie/PERSONAJES.md`.
   - Renderiza cada personaje desde su .glb con el Chromium de la sesión (Three.js), sobre fondo neutro: de frente, de lado, de 3/4 y en una pose de acción.
@@ -77,3 +91,4 @@ Los .blend originales de Kelvin no están en el repo. Hoy no hacen falta.
   - El proxy bloquea `upload.higgsfield.ai`, así que las imágenes se importaron desde las URL públicas de GitHub.
   - Siguiente: S4 (Iguaca, la Abuela y el Papá) con generaciones gratis cuando Kelvin escoja piloto y estilo.
 - 27-nov · Claude web: S4 hecha en la web de Higgsfield (Unlimited, saldo sin cambios). Las versiones completas están en la galería de Higgsfield; en el repo solo hay vistas previas, porque el proxy bloquea la CDN.
+- 25-dic · Coordinadora: S1 y S2 rehechas. 52 personajes (17 del elenco con sus ropas y 35 cotorras; con Vittata, las 36) fotografiados con el motor del juego en Vibrant Toon y subidos a Higgsfield sin gastar créditos. Los elementos de antes conservan su id.

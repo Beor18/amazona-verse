@@ -1,13 +1,13 @@
 # Serie · Personajes (S1)
 
-Fichas cortas para la serie animada. Cada personaje tiene 4 imágenes en `docs/serie/personajes/<id>/`: `frente`, `lado`, `tres_cuartos` y `accion`. Salen de su `.glb` del repo, sobre fondo neutro.
+Fichas cortas para la serie animada. Las imágenes están en `docs/serie/personajes/<id>/` (y las 35 cotorras en `personajes/especies/`). `hoja.jpg` es la hoja de modelo (giro, cara y acción).
 
 Lo que dicen y quieren sale de `content/comun/personajes_v18.js`, `docs/STORY_BIBLE.md` y `docs/CANON_REGISTRY.md`. Los nombres «el Constructor» y «la Ingeniera» siguen siendo **provisionales**: los decide Kelvin.
 
-> **Cómo se hicieron las imágenes.** Script: `docs/serie/herramientas/render_personajes.mjs`, con Three.js en Chrome sin pantalla.
-> - **Vittata:** se usa su Idle tal cual y Celebrate para la acción. No se tocó nada.
-> - **Los muñecos de piezas** (Ingeniera, Tuerca, Chispa, Moon, Constructor, Guardián): sus `.glb` traen las rotaciones de la animación repetidas en cada pieza y perdieron la altura de la cabeza y los hombros. Por eso se dibujan en su pose de reposo, con esas alturas recolocadas solo para la foto. La acción es un brazo arriba. **Los `.glb` no se cambiaron.**
-> - **Nota para el equipo del juego:** el problema de las rotaciones repetidas puede afectar también a cómo se ven en el juego. Conviene revisarlo; no es parte de esta tarea.
+> **Cómo se hicieron las imágenes (25-dic).** Con el motor del propio juego y su look **Vibrant Toon** (el color que escogió Kelvin): `docs/serie/herramientas/estudio.html`.
+> `node docs/serie/herramientas/render_vistas.cjs <carpeta> 0/1` saca todas las vistas (28 de Vittata, 13 a 17 del resto) y `python3 docs/serie/herramientas/hojas.py <carpeta> <salida>` arma las hojas. En el repo van solo las que se subieron a Higgsfield.
+> Sustituyen a las de S1, que tenían a Vittata verde lima (no su verde aprobado), a Tuerca con toda la ropa puesta a la vez y la cola de Chispa despegada.
+> Los `.glb` no se cambiaron. El fallo de Chispa, Moon y el Guardián en el juego está en `docs/equipo/BUGS.md` (QA-253).
 
 | id | Nombre | Papel en la serie | Imágenes |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Lo que dicen y quieren sale de `content/comun/personajes_v18.js`, `docs/STORY_BI
 ---
 
 ## Vittata (CONFIRMADO)
-- **Aspecto:** cotorra puertorriqueña verde lima, con la frente roja y un pico amarillo grande y curvo. Ojos azules muy expresivos, cuerpo redondo y patas amarillas. Su modelo y su rig no se cambian.
+- **Aspecto:** cotorra puertorriqueña de verde intenso, con la frente roja y un pico amarillo grande y curvo. Ojos azules muy expresivos, cuerpo redondo y patas amarillas. Su modelo y su rig no se cambian.
 - **Personalidad:** inventora, constructora y líder. Es joven, intensa y valiente. Su defecto es querer hacerlo todo sola (Kelvin: «Vittata puede ser como yo»).
 - **Cómo habla:** rápido y con energía. Primero actúa y luego piensa. Cuando aprende, lo dice sin vergüenza.
 - **Qué quiere:** salvar su isla después de la Gran Ruptura. En la temporada 1 aprende que su fuerza está en ayudar a que los demás trabajen juntos (Iguaca y los 36).
@@ -41,7 +41,7 @@ Lo que dicen y quieren sale de `content/comun/personajes_v18.js`, `docs/STORY_BI
 - **Qué quiere:** al principio, progreso rápido. Al final, que lo que construye sea bueno para todos. Su arco es el tema de vivienda y desplazamiento.
 
 ## Tuerca
-- **Aspecto:** inventor mayor con capucha turquesa y gafas redondas, mono azul marino, delantal de cuero marrón, guantes amarillos y botas.
+- **Aspecto:** un **mono (primate)** inventor, no una persona, con capucha turquesa y gafas redondas, mono azul marino, delantal de cuero marrón, guantes amarillos y botas.
 - **Personalidad:** genio orgulloso de sus máquinas. Sus inventos causan problemas sin querer. Cree que toda máquina merece una segunda vida.
 - **Cómo habla:** técnico y un poco presumido, con humor: «Mi perforadora hace escalones sola… cuando no se traga una tuerca».
 - **Qué quiere:** que reconozcan sus inventos. Al final aprende a inventar con amigos: «¡Sale todo mejor!».

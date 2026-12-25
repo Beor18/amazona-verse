@@ -33,6 +33,8 @@ Mientras tanto, un viejo transmisor recibe una **Voz** misteriosa, ligada al pac
 
 **Referencias de tono para conversar:** la energía de *Bluey* en lo familiar, el ritmo de aventura de *Hilda* y el humor físico de los cortos de Pixar. Son solo para hablar del tono; no se copia nada.
 
+**Color y acabado: «Vibrant Toon»** (decisión de Kelvin), el mismo look del juego: colores vivos y saturados, formas suaves, sombras limpias y un borde de luz fino en los personajes. Vale para personajes, fondos y todas las tomas.
+
 ## 4. Formatos
 
 | Formato | Duración | Para qué |
