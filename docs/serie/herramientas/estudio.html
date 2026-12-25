@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="/"></head><body style="margin:0">
+<!-- Estudio de fotos de la serie: usa el motor y los personajes del propio juego (three r128, character.js, pieles.js), así las
+     imágenes salen iguales que en el juego. Lo maneja render_vistas.cjs. No forma parte de la web ni de la build. -->
+<script src="assets/vendor/three/build/three.min.js"></script>
+<script src="assets/vendor/three/examples/js/loaders/GLTFLoader.js"></script>
+<script src="assets/vendor/meshopt/meshopt_decoder.js"></script>
+<script src="assets/vendor/three/examples/js/utils/SkeletonUtils.js"></script>
+<script src="src/engine/core.js"></script>
+<script src="src/engine/assets.js"></script>
+<script src="src/personaje/wardrobe.js"></script>
+<script src="src/personaje/character.js"></script>
+<script src="src/personaje/pieles.js"></script>
+<script src="content/comun/especies.js"></script>
+<script src="content/comun/personajes_v18.js"></script>
+<script>
+(function () {
+  'use strict';
+  const N = 1536, FONDO = '#eeece6';
+  const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(N, N); R.outputEncoding = THREE.sRGBEncoding;
+  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.8;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(R.domElement);
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.01, 400), rad = Math.PI / 180;
+
+  function escena() {
+    const s = new THREE.Scene(); s.background = null; R.setClearColor(new THREE.Color(FONDO), 1);
+    s.add(new THREE.HemisphereLight('#ffffff', '#b9b2a6', 0.75));
+    // Las luces van con la cámara: así la espalda se ve tan clara como el frente
+    const luces = new THREE.Group(); s.add(luces);
+    const l = (c, i, x, y, z) => { const d = new THREE.DirectionalLight(c, i); d.position.set(x, y, z); luces.add(d, d.target); return d; };
+    const k = l('#fff3e0', 0.95, 3, 5, 6); l('#e8f1ff', 0.4, -5, 2.5, 4); l('#ffffff', 0.5, -2, 5, -6);
+    k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.bias = -0.0006; k.shadow.normalBias = 0.02; k.shadow.radius = 5;
+    return { s, luces, k };
+  }
+  const caja = o => { const b = new THREE.Box3(); o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh) return; let v = true; for (let p = m; p; p = p.parent) if (!p.visible) v = false; if (!v) return;
+    if (m.isSkinnedMesh) { const p = m.geometry.attributes.position, t = new THREE.Vector3(); for (let i = 0; i < p.count; i += 3) { t.fromBufferAttribute(p, i); m.boneTransform(i, t); b.expandByPoint(t.applyMatrix4(m.matrixWorld)); } }
+    else { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); } }); return b; };
+
+  // vista: { ang (0 frente, 90 su izquierda…), alto (grados), zona: 'cuerpo'|'cara' }
+  function foto(E, obj, v, marco) {
+    const b = marco || caja(obj), c = b.getCenter(new THREE.Vector3()), t = b.getSize(new THREE.Vector3());
+    let r = Math.max(t.y, Math.hypot(t.x, t.z) * 0.92) * 0.56;
+    if (v.zona === 'cara') { const h = v.cara || 0.45; c.y = b.max.y - t.y * h / 2; r = t.y * h * 0.62 * (v.aire || 1); if (v.cz) c.z += v.cz * t.y; }
+    const d = r / Math.tan(12 * rad), a = (v.ang + (obj.userData.giro || 0)) * rad, e = (v.alto == null ? 4 : v.alto) * rad;
+    cam.position.set(c.x + Math.sin(a) * Math.cos(e) * d, c.y + Math.sin(e) * d, c.z + Math.cos(a) * Math.cos(e) * d);
+    cam.near = d / 50; cam.far = d * 8; cam.updateProjectionMatrix(); cam.lookAt(c);
+    const L = Math.max(t.x, t.y, t.z);
+    E.luces.position.copy(c); E.luces.rotation.y = a; E.luces.scale.setScalar(L * 0.6);
+    const sc = E.k.shadow.camera; sc.left = sc.bottom = -L * 0.8; sc.right = sc.top = L * 0.8; sc.near = 0.01; sc.far = L * 12; sc.updateProjectionMatrix();
+    E.s.updateMatrixWorld(true); R.render(E.s, cam);
+    return R.domElement.toDataURL('image/png');
+  }
+
+  // ---------- Cotorras (Vittata y especies) ----------
+  let pj = null;
+  async function cotorra(especie, look) {
+    if (!pj) { const E = escena(), ch = await AVCharacter.create(); E.s.add(ch.root); pj = { E, ch }; }
+    const ch = pj.ch, l = { species: especie, accessories: look || {} };
+    await AVCharacter.preloadRopa(); ch.applyLook(l);
+    if (AVE.pieles.tiene(especie)) await AVE.pieles.aplicar(ch, especie); else AVE.pieles.quitar(ch);
+    await AVE.pieles.listo(ch); AVColor.setMaxAnisotropy(R.capabilities.getMaxAnisotropy());
+    pj.marco = null; return true;
+  }
+  function posa(p) {
+    const ch = pj.ch;
+    for (const [bone, ax, v] of ch.ofs || []) bone.rotation[ax] -= v; ch.ofs = [];
+    ch.expression = p.expresion || 'neutral'; ch.mouth = p.pico == null ? null : p.pico; ch.talking = false;
+    ch.speed = p.speed || 0; ch.airborne = !!p.aire; ch.flying = !!p.aire; ch.wingMode = p.modo || (p.aire ? 'fly' : 'idle'); ch.legsDown = 0;
+    if (p.alas) ch.alas(p.alas[0], p.alas[1]); else ch.alas(null);
+    ch.mixer.stopAllAction(); ch.current = null; ch.play(p.clip || 'Idle');
+    const pasos = Math.round((p.t == null ? 1.2 : p.t) * 60);
+    for (let i = 0; i < pasos; i++) { ch.blinkIn = 9; ch.blinkT = 0; ch.lookIn = 9; ch.lookGoal = p.mira || [0, 0]; ch.update(1 / 60); }
+    ch.root.updateMatrixWorld(true);
+  }
+  // Varias fotos de la misma pose: así todas las vistas del giro coinciden
+  const fotosCotorra = (p, vs) => { posa(p); return vs.map(v => foto(pj.E, pj.ch.root, v)); };
+
+  // ---------- Personajes de piezas ----------
+  const col = h => new THREE.Color(h).convertSRGBToLinear();
+  let npc = null;
+  async function personaje(id, ap, url) {
+    const E = escena(), g = await AVE.assets.loadGLB(url || AV_NPC_V18.find(x => x.id === id).modelo, { base: '' });
+    const m = g.scene; E.s.add(m); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+    const d = window.AV_NPC_V18.find(x => x.id === id), nod = {}; m.traverse(o => { if (o.name && !nod[o.name]) nod[o.name] = o; });
+    const a = d && d.apariencias[ap];
+    if (a) {
+      for (const k in a.mallas) for (const n of ((d.mallas || {})[k] || [k])) if (nod[n]) nod[n].visible = !!a.mallas[k];
+      m.traverse(o => { if (o.isMesh) for (const mt of [].concat(o.material)) if (a.colores[mt.name]) mt.color.copy(col(a.colores[mt.name])); });
+      for (const n of a.accesorios || []) { const c = d.accesorios[n]; const o = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 32), new THREE.MeshStandardMaterial({ color: col(c.color), metalness: 0.6, roughness: 0.3 })); o.rotation.x = Math.PI / 2; o.position.fromArray(c.pos); (nod[Object.keys(nod).find(k => nod[k].parent === m)] || m).add(o); }
+    }
+    // Los .glb de Chispa, Moon y el Guardián se exportaron con la altura de cabeza, hombros y cola a cero y con el giro del Rig
+    // repetido en cada pieza (BUGS.md). La altura buena está, en negativo, en las piezas hijas: se recoloca solo para la foto.
+    const piv = {}; for (const n of ['Rig', 'Cabeza', 'HombroL', 'HombroR', 'ColaPivote']) if (nod[n]) {
+      const o = nod[n]; o.quaternion.identity(); piv[n] = o;
+      if (nod.Rig && n !== 'Rig') { const h = o.children.find(c => Math.abs(c.position.y) > 1e-3); if (h) o.position.copy(h.position).negate(); }
+    }
+    npc = { E, m, nod, piv };
+    return Object.keys(nod);
+  }
+  // Poses de los muñecos de piezas: giro (rad) de cada pieza. brazo L es +x
+  const POSES = {
+    neutral: {}, saludar: { HombroR: [0, 0, -2.15], Cabeza: [0, 0, 0.08] }, senalar: { HombroR: [-1.45, 0.25, 0], Cabeza: [0, -0.15, 0] },
+    celebrar: { HombroR: [-0.2, 0, -2.2], HombroL: [-0.2, 0, 2.2], Cabeza: [-0.14, 0, 0] }, explicar: { HombroR: [-0.95, 0, -0.35], HombroL: [-0.7, 0, 0.4], Cabeza: [0, 0.18, -0.05] },
+    pensar: { HombroR: [-1.0, 0.5, 0], Cabeza: [0.08, 0.2, 0.12] }, correr: { HombroR: [-1.1, 0, 0], HombroL: [1.0, 0, 0], Rig: [0.28, 0, 0], Cabeza: [-0.2, 0, 0], ColaPivote: [-0.5, 0, 0] },
+  };
+  function fotosNpc(pose, vs) {
+    const P = POSES[pose] || {};
+    for (const n in npc.piv) { const r = P[n] || [0, 0, 0]; npc.piv[n].rotation.set(r[0], r[1], r[2]); }
+    npc.m.updateMatrixWorld(true);
+    return vs.map(v => foto(npc.E, npc.m, v));
+  }
+  // La perforadora: 'Bloqueando' (amarilla, con humo) o 'Reconvertida' (verde, con flores y farol)
+  async function maquina(estado) {
+    await personaje('', '', 'assets/models/personajes/maquina_puerto.glb');
+    npc.m.userData.giro = 90; // su frente (la broca) mira a +x
+    const otro = estado === 'Bloqueando' ? 'Reconvertida' : 'Bloqueando';
+    npc.m.traverse(o => { if (o.name.startsWith(otro + '_')) o.visible = false; });
+  }
+  window.ESTUDIO = { cotorra, fotosCotorra, personaje, fotosNpc, maquina };
+})();
+</script></body></html>
