@@ -45,3 +45,22 @@
 ## Decide Kelvin
 - Que en la serie Vittata tenga acabado de cine (plumas, ojos con brillo) con el mismo diseño.
 - Que Chispa se adapte: misma cabeza, colores, gafas y traje, pero con pelo de verdad y esquinas más suaves.
+
+## Imágenes de cine hechas (25-dic, 12 créditos, aprobados por Kelvin)
+Están en `docs/serie/cine/`. **Kelvin todavía no ha aprobado el look.** El job id se usa como referencia (`medias[].value`).
+
+| Imagen | Modelo | Job id |
+|---|---|---|
+| Ficha de Vittata (la elegida para las escenas) | GPT Image 2.6 high | `ee05a529-0489-4c83-897a-48800211cacd` |
+| Ficha de Vittata, alternativa | Nano Banana Pro | `6eb312b5-c813-4950-a4fd-5d680b3fd9d2` |
+| Ficha de Chispa | GPT Image 2.6 high | `0848e08f-3bad-4a07-b850-0c800be55afc` |
+| Villa Raíz, vacía | GPT Image 2.6 high | `3b3db1c7-4301-43da-aaf1-8ef88f38716f` |
+| Escena: la máquina se vuelve loca | GPT Image 2.6 high | `c5db705b-0d85-4bda-b724-901e8741481c` |
+| Escena: le regala la piragua | GPT Image 2.6 high | `18c56f02-4eb5-46e3-9390-4ded007b9119` |
+
+**Por corregir en las tomas finales:**
+- Sirope rojo salpicado en la cara o el cuerpo: cambiarlo por morado y amarillo, porque puede parecer sangre.
+- La ficha de Chispa trae dos pares de orejas (viene del modelo del juego). Rehacerla con uno; en las escenas ya sale bien.
+- El hielo parece sorbete: pedir hielo raspado en pirámide.
+- El verde de Vittata se aclara con el sol: pedir el verde intenso.
+- Añadidos que Kelvin tiene que aprobar: puntas azules en las alas y pestañas.
