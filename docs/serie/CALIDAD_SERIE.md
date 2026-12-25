@@ -64,3 +64,16 @@ Están en `docs/serie/cine/`. **Kelvin todavía no ha aprobado el look.** El job
 - El hielo parece sorbete: pedir hielo raspado en pirámide.
 - El verde de Vittata se aclara con el sol: pedir el verde intenso.
 - Añadidos que Kelvin tiene que aprobar: puntas azules en las alas y pestañas.
+
+## «Un solo viaje»: producción (25-dic)
+Kelvin aprobó empezar, con Tuerca de **capucha turquesa y chaleco naranja**, tope de 12 créditos. Gastados: 8.
+
+| Imagen | Job id | Estado |
+|---|---|---|
+| Ficha de Tuerca | `952c2ef6-bd97-4c78-8bf3-cc6ec9484323` | Lista |
+| Toma 1 (imagen maestra de la torre), corregida | `c1ff9151-23f2-45da-89bd-5069f28bd80e` | Lista |
+| Toma 1, primera versión (con dientes y rayas) | `c3833d35-afbb-4930-99db-34572a1d144e` | Descartada |
+| Toma 5, el remate | `a19c9e04-0fe0-4048-9f3a-93152d5a5dd1` | Lista |
+| Tomas 2, 3 y 4 | | Faltan |
+
+Reglas aprendidas: pedir «no teeth» en Vittata y «no motion lines», siempre. La toma 5 sirve de miniatura solo si no se quiere guardar el remate.

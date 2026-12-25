@@ -27,7 +27,8 @@ Una sola puerta de entrada para Claude, Grok, Gemini, ChatGPT y cualquier guioni
 - 25-dic · Color Vibrant Toon con acabado de cine. Nada de look de juguete ni fondo plano.
 - 25-dic · Video: Kling 4.0 dio el mejor resultado de tres (misma imagen e instrucciones). Seedance Flash conserva bien a Vittata; H3 le inventó una cola roja.
 - 25-dic · Trío inicial: Vittata, Chispa y Tuerca.
-- Tuerca es un **mono**; todavía no tiene ficha de cine.
+- Tuerca es un **mono**. Ficha de cine hecha, con capucha turquesa y chaleco naranja (Kelvin, 25-dic): `cine/tuerca_gpt.jpg`.
+- 25-dic · Primer corto en producción: «Un solo viaje» (`GUIONES_V1.md`).
 
 ## Pendiente de Kelvin
 - Puntas azules en las alas y pestañas de Vittata: ¿se quedan?
