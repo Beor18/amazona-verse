@@ -20,6 +20,10 @@ def hoja(rel):
     else:
         for k, n in enumerate(['tres_cuartos_izq', 'lado_izq', 'frente', 'tres_cuartos_atras_izq', 'espalda', 'desde_arriba']): pon(n, (k % 3) * 960, (k // 3) * 810, 960, 810)
     sh.save(os.path.join(o, 'hoja.jpg'), quality=92)
+    ex = [n for n in im if n.startswith('expresion_')]
+    if len(ex) == 8: # hoja de expresiones, 4 x 2
+        im['hoja_expresiones'] = h = Image.new('RGB', (2880, 1440))
+        for k, n in enumerate(ex): h.paste(im[n].resize((720, 720), Image.LANCZOS), ((k % 4) * 720, (k // 4) * 720))
     for n, i in im.items(): i.save(os.path.join(o, n + '.jpg'), quality=92)
     return rel
 if __name__ == '__main__':

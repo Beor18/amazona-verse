@@ -18,18 +18,31 @@
   const N = 1536, FONDO = '#eeece6';
   const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.setSize(N, N); R.outputEncoding = THREE.sRGBEncoding;
-  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.8;
+  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.76;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   document.body.appendChild(R.domElement);
   const cam = new THREE.PerspectiveCamera(24, 1, 0.01, 400), rad = Math.PI / 180;
 
+  // Look «Vibrant Toon» del juego (src/game/look.js, vibrant_toon; decisión de Kelvin): misma gradación (sat 1,12, contraste 1,05,
+  // rodilla y tinte) y mismo borde de luz de personajes. La luz es la del look, con el rebote del suelo neutro (aquí no hay césped).
+  const SC = THREE.ShaderChunk, TM = 'gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );';
+  SC.tonemapping_fragment = `#ifdef STANDARD
+    { float avRim = smoothstep( 0.55, 1.0, 1.0 - saturate( dot( normalize( vViewPosition ), normal ) ) );
+      float avL = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+      gl_FragColor.rgb += vec3( 0.75, 0.88, 1.0 ) * ( avRim * 0.3 * ( 0.3 + 0.7 * smoothstep( 0.0, 0.4, avL ) ) ); }
+    #endif
+` + SC.tonemapping_fragment.replace(TM, TM + `
+    { vec3 c = sqrt( max( gl_FragColor.rgb, 0.0 ) ); float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+      c = mix( vec3( l ), c, mix( 1.12, 1.0, smoothstep( 0.78, 1.0, l ) ) ); c = ( c - 0.5 ) * 1.05 + 0.5;
+      c = c - 0.6 * max( c - 0.9, 0.0 ); c = max( c * vec3( 1.01, 1.0, 0.975 ), 0.0 ); gl_FragColor.rgb = c * c; }`);
+
   function escena() {
     const s = new THREE.Scene(); s.background = null; R.setClearColor(new THREE.Color(FONDO), 1);
-    s.add(new THREE.HemisphereLight('#ffffff', '#b9b2a6', 0.75));
+    s.add(new THREE.HemisphereLight('#cfe6ff', '#a9a78e', 0.62));
     // Las luces van con la cámara: así la espalda se ve tan clara como el frente
     const luces = new THREE.Group(); s.add(luces);
     const l = (c, i, x, y, z) => { const d = new THREE.DirectionalLight(c, i); d.position.set(x, y, z); luces.add(d, d.target); return d; };
-    const k = l('#fff3e0', 0.95, 3, 5, 6); l('#e8f1ff', 0.4, -5, 2.5, 4); l('#ffffff', 0.5, -2, 5, -6);
+    const k = l('#ffe8c0', 0.95, 3, 5, 6); l('#dcebff', 0.22, -5, 2.5, 4); l('#ffffff', 0.35, -2, 5, -6);
     k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.bias = -0.0006; k.shadow.normalBias = 0.02; k.shadow.radius = 5;
     return { s, luces, k };
   }

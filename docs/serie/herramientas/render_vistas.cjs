@@ -21,7 +21,6 @@ const ROPA = [['neutral', giro.concat(caras(0.6))], ['explicar', [['accion_expli
 const T = ['celebrar', 'explicar', 'pensar'];
 const LISTA = [
   ['vittata', 'ave', 'vittata', {}, [...AVE_BASE, ...AVE_POSES]],
-  ['vittata_aventurera', 'ave', 'vittata', { neck: { id: 'panuelo', color: '#f2a03d' }, eyes: { id: 'gafas', color: '#5a3a22' } }, ESPECIE],
   ['ingeniera', 'npc', 'ingeniera', 'responsable', NPC(T)], ['constructor', 'npc', 'constructor', 'supervisor', NPC(T)], ['tuerca', 'npc', 'tuerca', 'operador', NPC(T)],
   ['chispa', 'npc', 'chispa', 'piloto', NPC([...T, 'correr'])], ['maestro_moon', 'npc', 'maestromoon', 'mentor', NPC(T)], ['guardian_vuelo', 'npc', 'guardian', 'piloto', NPC(T)],
   ['ingeniera_aprendiz', 'npc', 'ingeniera', 'aprendiz', ROPA], ['ingeniera_rescate', 'npc', 'ingeniera', 'rescate', ROPA], ['ingeniera_jefa_obra', 'npc', 'ingeniera', 'jefa_obra', ROPA],
