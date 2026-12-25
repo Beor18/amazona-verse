@@ -74,6 +74,18 @@ Kelvin aprobó empezar, con Tuerca de **capucha turquesa y chaleco naranja**, to
 | Toma 1 (imagen maestra de la torre), corregida | `c1ff9151-23f2-45da-89bd-5069f28bd80e` | Lista |
 | Toma 1, primera versión (con dientes y rayas) | `c3833d35-afbb-4930-99db-34572a1d144e` | Descartada |
 | Toma 5, el remate | `a19c9e04-0fe0-4048-9f3a-93152d5a5dd1` | Lista |
-| Tomas 2, 3 y 4 | | Faltan |
+| Toma 2 | `9f87971e-bf30-413b-a3d8-5ec73dd62337` | Lista |
+| Toma 3 | `f3095f09-8b4b-48b0-93a8-a5163bd71bf1` | Lista |
+| Toma 4 | `ec0223fc-698d-4133-82fe-b88b2d50aa8e` | Lista |
+
+| Video (Kling 4.0, 1080p) | Job id | Parte usada |
+|---|---|---|
+| Toma 1, 4 s | `5826d21f-5354-43fc-adea-5f5bd8291a96` | 0 a 4 |
+| Toma 2, 3 s | `4e03e71d-0747-41d9-ac07-3c499c8a642c` | 0,4 a 2,9 |
+| Toma 3, 3 s | `75cf88af-645d-4ed3-a1f3-779edaad6dde` | 0,5 a 3 |
+| Toma 4, 3 s | `703d3398-5adc-437e-9b05-1377b55ee4e3` | 0,5 a 3 |
+| Toma 5, 4 s | `01015fc0-318f-422e-b04a-b1960cd4c13f` | 0,5 a 4 |
+
+**Corto V1 montado (15 s, 1080×1920)** con `herramientas/montar_viaje.sh`. Las cinco tomas salieron a la primera. Costo del corto: 77,75 créditos (8 de prueba y 69,75 de producción), sin contar las fichas anteriores. Música: Suno `13b87043-7855-4ff0-9706-eb62eb431024`. Kelvin: «Suno no sabe lo que es plena»; propuesta para la serie: que la grabe un plenero. **El video no se sube al repo: es público y Kelvin no ha aprobado publicarlo.**
 
 Reglas aprendidas: pedir «no teeth» en Vittata y «no motion lines», siempre. La toma 5 sirve de miniatura solo si no se quiere guardar el remate.
