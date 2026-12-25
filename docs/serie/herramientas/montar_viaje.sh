@@ -1,13 +1,18 @@
 #!/bin/bash
-# montar.sh: arma el corto con las tomas k1..k5 y la plena
-set -e; cd "$(dirname "$0")"; A=/home/user/av/assets/audio
-V="scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=24,setsar=1,format=yuv420p"; X="-c:v libx264 -crf 17 -preset fast -an"
-c(){ ffmpeg -v error -y -ss $2 -i k$1.mp4 -t $3 -vf "$V" $X b$1.mp4; }
-c 1 0 4 & c 2 ${S2:-0} 2.5 & c 3 ${S3:-0} 2.5 & c 4 ${S4:-0} 2.5 & c 5 0.5 3.5 & wait
-printf "file b%s.mp4\n" 1 2 3 4 5 > lb.txt; ffmpeg -v error -y -f concat -safe 0 -i lb.txt -c copy vb.mp4
-s(){ echo "[$1:a]atrim=$2:$(python3 -c "print($2+$3)"),asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st=$(python3 -c "print($3-0.08)"):d=0.08,volume=1.3,adelay=$4:all=1[s$1];"; }
-F="$(s 1 0 4 0)$(s 2 ${S2:-0} 2.5 4000)$(s 3 ${S3:-0} 2.5 6500)$(s 4 ${S4:-0} 2.5 9000)$(s 5 0.5 3.5 11500)"
-F+="[7:a]asplit=2[p][q];[p]adelay=3980:all=1,volume=0.8[p1];[q]adelay=6480:all=1,volume=0.8[p2];"
-F+="[6:a]asplit=2[ma][mb];[ma]atrim=${M0:-0}:$(python3 -c "print(${M0:-0}+9)"),asetpts=PTS-STARTPTS,afade=t=out:st=8.9:d=0.1[m1];[mb]atrim=${M1:-9.6}:$(python3 -c "print(${M1:-9.6}+3.5)"),asetpts=PTS-STARTPTS,afade=t=out:st=3.4:d=0.1,adelay=11500:all=1[m2];[m1][m2]amix=inputs=2:normalize=0,volume=0.55[m];"
-F+="[s1][s2][s3][s4][s5][p1][p2][m]amix=inputs=8:normalize=0,alimiter=limit=0.89,apad,atrim=0:15[a]"
-ffmpeg -v error -y -i vb.mp4 -i k1.mp4 -i k2.mp4 -i k3.mp4 -i k4.mp4 -i k5.mp4 -i plena1.mp3 -i $A/sfx/encaje.mp3 -filter_complex "$F" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -movflags +faststart "$1"
+set -e; cd "$(dirname "$0")"; S=/home/user/av/assets/audio/sfx
+V="scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=24,setsar=1,format=yuv420p"
+A1=${A1:-4.75}; T0=${T0:-0.3}; T1=${T1:-2.9}; C1=${C1:-5.0}
+LA=$(python3 -c "print(round($A1*24)/24)"); LT=$(python3 -c "print(round(($T1-$T0)*24)/24)"); LC=$(python3 -c "print(round($C1*24)/24)")
+c(){ ffmpeg -v error -y -ss $2 -i $1.mp4 -t $3 -vf "$V" -c:v libx264 -crf 16 -preset fast -an c_$1.mp4; }
+c A 0 $LA & c k3 $T0 $LT & c C 0 $LC & wait
+printf "file c_A.mp4\nfile c_k3.mp4\nfile c_C.mp4\n" > l2.txt; ffmpeg -v error -y -f concat -safe 0 -i l2.txt -c copy v2.mp4
+read T2 T3 TOT D2 D3 <<< $(python3 -c "a,b,c=$LA,$LT,$LC; print(a,a+b,a+b+c,int(a*1000),int((a+b)*1000))")
+R=$(python3 -c "print($T3+0.65)"); DR=$(python3 -c "print(int(($T3+0.65)*1000))")
+F="[1:a]atrim=0:$LA,asetpts=PTS-STARTPTS,loudnorm=I=-17:TP=-2:LRA=11,aresample=44100,afade=t=out:st=$(python3 -c "print($LA-0.05)"):d=0.05[a];"
+F+="[2:a]atrim=$T0:$T1,asetpts=PTS-STARTPTS,loudnorm=I=-19:TP=-2:LRA=11,aresample=44100,afade=t=in:d=0.03,adelay=$D2:all=1[b];"
+F+="[3:a]atrim=0:$LC,asetpts=PTS-STARTPTS,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=44100,afade=t=in:d=0.03,adelay=$D3:all=1[c];"
+F+="[5:a]adelay=$((D2-180)):all=1,volume=0.9[w];"
+F+="[4:a]asplit=2[p][q];[p]atrim=0:$T3,asetpts=PTS-STARTPTS,afade=t=out:st=$(python3 -c "print($T3-0.06)"):d=0.06[m1];"
+F+="[q]atrim=13.2:$(python3 -c "print(13.2+$TOT-$R)"),asetpts=PTS-STARTPTS,afade=t=out:st=$(python3 -c "print($TOT-$R-0.15)"):d=0.15,adelay=$DR:all=1[m2];[m1][m2]amix=inputs=2:normalize=0,volume=0.42[m];"
+F+="[a][b][c][w][m]amix=inputs=5:normalize=0,alimiter=limit=0.87:level=false,apad,atrim=0:$TOT[o]"
+ffmpeg -v error -y -i v2.mp4 -i A.mp4 -i k3.mp4 -i C.mp4 -i plena1.mp3 -i $S/lanzar.mp3 -filter_complex "$F" -map 0:v -map "[o]" -c:v copy -c:a aac -b:a 192k -movflags +faststart "$1"; echo total $TOT cortes $T2 $T3

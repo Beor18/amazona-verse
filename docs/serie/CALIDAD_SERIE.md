@@ -89,3 +89,20 @@ Kelvin aprobó empezar, con Tuerca de **capucha turquesa y chaleco naranja**, to
 **Corto V1 montado (15 s, 1080×1920)** con `herramientas/montar_viaje.sh`. Las cinco tomas salieron a la primera. Costo del corto: 77,75 créditos (8 de prueba y 69,75 de producción), sin contar las fichas anteriores. Música: Suno `13b87043-7855-4ff0-9706-eb62eb431024`. Kelvin: «Suno no sabe lo que es plena»; propuesta para la serie: que la grabe un plenero. **El video no se sube al repo: es público y Kelvin no ha aprobado publicarlo.**
 
 Reglas aprendidas: pedir «no teeth» en Vittata y «no motion lines», siempre. La toma 5 sirve de miniatura solo si no se quiere guardar el remate.
+
+### V1 rechazada por Kelvin, V2 en revisión (25-dic)
+Kelvin, de la V1: «cortes malísimos que se ven quietos, no tienen continuidad, animación sin terminar, sin sentido». Medido: la toma 4 estaba quieta el 100 % del tiempo y las tomas 1, 2 y 4 morían antes del corte.
+
+**Reglas para todas las tomas desde ahora**
+1. **Imagen de inicio Y de final** (`start_image` + `end_image`) para que la acción vaya de una situación a la otra. Nunca un corte que esconda lo que pasó.
+2. Una toma, un verbo grande: agarra, lanza, patea. Pedir «no pauses, nobody ever stands still», anticipación, rebote y peso.
+3. **La cámara se mueve siempre** con el personaje. Prohibido «static camera» y «frozen».
+4. Tomas de 5 s con varias acciones, no pedazos de 2,5 s.
+5. Antes de enseñar: medir el movimiento. Más de un 10 % de cuadros quietos, no pasa. Cortar en movimiento.
+
+| Toma nueva | Job id | De → a |
+|---|---|---|
+| A · agarra y lanza a Chispa, 5 s | `1b08c4c6-a7df-4635-b066-afb56aa189b9` | toma 1 → toma 2 |
+| C · patea el carrito, 5 s | `f57bdae5-8272-4bc2-9d4f-755a510339e2` | toma 4 → toma 5 |
+
+V2: A + toma 3 vieja + C, 12,3 s. Le falta que se vea cómo sube Tuerca (toma B, de la toma 2 a la 3).
