@@ -13,6 +13,9 @@
 <script src="content/comun/especies.js"></script>
 <script src="content/comun/personajes_v18.js"></script>
 <script>
+// La piel del juego deja una raya verde en el pico (la costura del UV): para las fotos se usa una copia con el amarillo extendido
+const _img = THREE.TextureLoader.prototype.load;
+THREE.TextureLoader.prototype.load = function (u, ...r) { return _img.call(this, /pieles\/vittata\.jpg$/.test(u) ? 'docs/serie/herramientas/vittata_sin_costura.png' : u, ...r); };
 (function () {
   'use strict';
   const N = 1536, FONDO = '#c3c8cf';
