@@ -6,7 +6,7 @@ Una sola puerta de entrada para Claude, Grok, Gemini, ChatGPT y cualquier guioni
 |---|---|---|
 | Cómo se escribe | `DIRECTIVA_GUION_V1.md` | Entregada por Kelvin, 25-dic |
 | Calidad visual y lista de aprobación | `CALIDAD_SERIE.md` | Vigente |
-| Look de cine (fichas, isla, escenas, ids) | `cine/` y `CALIDAD_SERIE.md` | «Me gusta» de Kelvin, 25-dic |
+| Look de cine (fichas, isla, escenas, ids) | `cine/` y `CALIDAD_SERIE.md` | A Kelvin le gustó la **imagen** fija; **ningún video aprobado** |
 | Personajes: quiénes son | `PERSONAJES.md` | Canon + provisionales marcados |
 | Personajes: modelos reales, 52 fotos e ids | `personajes/`, `HIGGSFIELD_IDS.md` | Oficial (salen del juego) |
 | Canon confirmado | `../CANON_REGISTRY.md` | Manda sobre todo lo demás |
@@ -24,8 +24,9 @@ Una sola puerta de entrada para Claude, Grok, Gemini, ChatGPT y cualquier guioni
 - Chispa, Tuerca y Moon no tienen poderes: velocidad, inventos y calma.
 
 ## Decisiones
+- **26-dic · EN PAUSA.** Kelvin: «no está al nivel de una serie todavía» y «la piragua tampoco me había gustado». Ningún video hecho hasta hoy sirve de referencia de calidad. No se genera nada más hasta que Kelvin dé una referencia y apruebe la ruta.
 - 25-dic · Color Vibrant Toon con acabado de cine. Nada de look de juguete ni fondo plano.
-- 25-dic · Video: Kling 4.0 dio el mejor resultado de tres (misma imagen e instrucciones). Seedance Flash conserva bien a Vittata; H3 le inventó una cola roja.
+- 25-dic · Video: Kling 4.0 dio el mejor resultado de tres, según la revisión de Claude y no de Kelvin (misma imagen e instrucciones). Seedance Flash conserva bien a Vittata; H3 le inventó una cola roja.
 - 25-dic · Trío inicial: Vittata, Chispa y Tuerca.
 - Tuerca es un **mono**. Ficha de cine hecha, con capucha turquesa y chaleco naranja (Kelvin, 25-dic): `cine/tuerca_gpt.jpg`.
 - 25-dic · Primer corto en producción: «Un solo viaje» (`GUIONES_V1.md`).

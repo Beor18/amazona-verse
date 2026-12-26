@@ -49,7 +49,7 @@ Título · concepto en una oración · emoción principal · personajes · eleme
 Diez criterios: originalidad, gancho, comedia, personalidad, claridad visual, sorpresa, conexión emocional, potencial de compartir, identidad, viabilidad. **Prohibido dar 10/10 para complacer.** Cada nota se justifica. La validación definitiva la dan espectadores reales.
 
 ## 12. Orden de trabajo
-Calidad artística de referencia: el video de Vittata y Chispa con las piraguas (`docs/serie/cine/`). Diez conceptos, se cuestionan, se descartan los débiles y se presentan los tres mejores completos. **Ningún crédito hasta que Kelvin apruebe guion y dirección visual.** Documento central para no contradecirse: `docs/serie/CENTRAL.md`.
+Calidad artística de referencia: el video de Vittata y Chispa con las piraguas (`docs/serie/cine/`). **[Nota 26-dic: Kelvin aclaró que ese video no le gustó; no usarlo como referencia.]** Diez conceptos, se cuestionan, se descartan los débiles y se presentan los tres mejores completos. **Ningún crédito hasta que Kelvin apruebe guion y dirección visual.** Documento central para no contradecirse: `docs/serie/CENTRAL.md`.
 
 ---
 

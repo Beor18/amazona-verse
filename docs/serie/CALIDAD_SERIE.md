@@ -106,3 +106,6 @@ Kelvin, de la V1: «cortes malísimos que se ven quietos, no tienen continuidad,
 | C · patea el carrito, 5 s | `f57bdae5-8272-4bc2-9d4f-755a510339e2` | toma 4 → toma 5 |
 
 V2: A + toma 3 vieja + C, 12,3 s. Le falta que se vea cómo sube Tuerca (toma B, de la toma 2 a la 3).
+
+### V2 rechazada por Kelvin (26-dic). Producción en pausa
+«No está al nivel de una serie todavía… no me gusta para nada». Tampoco le gustó el video de la piragua, que se usó aquí como referencia por error. La toma B (Tuerca, job `985e4932-9e58-447d-bd13-b7288d47ffe9`) ya estaba enviada; no se monta ni se repite.
