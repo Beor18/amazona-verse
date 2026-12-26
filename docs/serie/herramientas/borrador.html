@@ -1,0 +1,220 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="/"></head><body style="margin:0">
+<!-- Borrador animado (previz) de la serie: escena dirigida a mano con los modelos del juego. Cada cuadro sale de t, sin azar.
+     Lo maneja render_borrador.cjs. No forma parte de la web ni de la build. -->
+<script src="assets/vendor/three/build/three.min.js"></script>
+<script src="assets/vendor/three/examples/js/loaders/GLTFLoader.js"></script>
+<script src="assets/vendor/meshopt/meshopt_decoder.js"></script>
+<script src="assets/vendor/three/examples/js/utils/SkeletonUtils.js"></script>
+<script src="src/engine/core.js"></script>
+<script src="src/engine/assets.js"></script>
+<script src="src/personaje/wardrobe.js"></script>
+<script src="src/personaje/character.js"></script>
+<script src="src/personaje/pieles.js"></script>
+<script src="content/comun/especies.js"></script>
+<script src="content/comun/personajes_v18.js"></script>
+<script>
+// La piel del juego deja una raya verde en el pico (la costura del UV): para las fotos se usa una copia con el amarillo extendido
+const _img = THREE.TextureLoader.prototype.load;
+THREE.TextureLoader.prototype.load = function (u, ...r) { return _img.call(this, /pieles\/vittata\.jpg$/.test(u) ? 'docs/serie/herramientas/vittata_sin_costura.png' : u, ...r); };
+let _semilla = 7; Math.random = () => (_semilla = (_semilla * 16807) % 2147483647) / 2147483647; // mismo resultado en cada proceso
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), W = +(q.get('w') || 540), H = Math.round(W * 16 / 9);
+  const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(W, H); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.92;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(R.domElement);
+  // Look «Vibrant Toon» del juego (src/game/look.js, vibrant_toon; decisión de Kelvin): misma gradación (sat 1,12, contraste 1,05,
+  // rodilla y tinte) y mismo borde de luz de personajes. La luz es la del look, con el rebote del suelo neutro (aquí no hay césped).
+  const SC = THREE.ShaderChunk, TM = 'gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );';
+  SC.tonemapping_fragment = `#ifdef STANDARD
+    { float avRim = smoothstep( 0.55, 1.0, 1.0 - saturate( dot( normalize( vViewPosition ), normal ) ) );
+      float avL = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+      gl_FragColor.rgb += vec3( 0.75, 0.88, 1.0 ) * ( avRim * 0.3 * ( 0.3 + 0.7 * smoothstep( 0.0, 0.4, avL ) ) ); }
+    #endif
+` + SC.tonemapping_fragment.replace(TM, TM + `
+    { vec3 c = sqrt( max( gl_FragColor.rgb, 0.0 ) ); float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+      c = mix( vec3( l ), c, mix( 1.12, 1.0, smoothstep( 0.78, 1.0, l ) ) ); c = ( c - 0.5 ) * 1.05 + 0.5;
+      c = c - 0.6 * max( c - 0.9, 0.0 ); c = max( c * vec3( 1.01, 1.0, 0.975 ), 0.0 ); gl_FragColor.rgb = c * c; }`);
+
+
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, W / H, 0.05, 900);
+  const col = h => new THREE.Color(h).convertSRGBToLinear(), mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: col(c), roughness: 0.75 }, o));
+  S.fog = new THREE.Fog(col('#bfe0f2'), 60, 620);
+  S.add(new THREE.HemisphereLight('#d6ecff', '#a99a6a', 0.75));
+  const sol = new THREE.DirectionalLight('#ffe2b0', 1.7), contra = new THREE.DirectionalLight('#bfe4ff', 0.5); S.add(sol, sol.target, contra); contra.position.set(-6, 5, -8);
+  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03; sol.shadow.radius = 4;
+  Object.assign(sol.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 60 }); sol.shadow.camera.updateProjectionMatrix();
+  // ---- curvas ----
+  const E = { l: u => u, io: u => u * u * (3 - 2 * u), o: u => 1 - Math.pow(1 - u, 3), i: u => u * u * u, b: u => { const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); } };
+  const K = (t, ...k) => { if (t <= k[0][0]) return k[0][1]; for (let i = 1; i < k.length; i++) if (t < k[i][0]) { const a = k[i - 1], b = k[i]; return a[1] + (b[1] - a[1]) * E[b[2] || 'io']((t - a[0]) / (b[0] - a[0])); } return k[k.length - 1][1]; };
+  const carga = u => AVE.assets.loadGLB('assets/models/' + u + '.glb', { base: '' }).then(g => g.scene);
+  const pon = (o, x, y, z, s, ry) => { o.position.set(x, y, z); o.scale.setScalar(s || 1); o.rotation.y = ry || 0; S.add(o); return o; };
+  const tex = (u, r) => { const t = new THREE.TextureLoader().load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(r, r); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
+  const viento = [], claro = (m, a, b, c) => { m.color.setRGB(a, b, c); return m; };
+
+  async function escenario() {
+    // cielo, mar, montañas
+    const cielo = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader: `varying vec3 p; float h(vec2 a){return fract(sin(dot(a,vec2(12.98,78.2)))*43758.5);} float n(vec2 a){vec2 i=floor(a),f=fract(a);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+        void main(){ float y=max(p.y,0.); vec3 c=mix(vec3(.72,.90,.98),vec3(.10,.43,.86),pow(y,.55)); vec2 u=p.xz/(y+.18)*1.6; float f=n(u)*.5+n(u*2.1)*.27+n(u*4.3)*.15+n(u*9.)*.08; c=mix(c,vec3(1.,.985,.95),smoothstep(.5,.68,f)*smoothstep(.02,.16,y)*.95); gl_FragColor=vec4(c,1.); }` })); S.add(cielo);
+    const mar = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700), mat('#1fa3b8', { roughness: 0.25 })); mar.rotation.x = -Math.PI / 2; mar.position.set(0, -2.2, -420); S.add(mar);
+    for (const [x, z, r, h, c] of [[-150, -260, 95, 70, '#3f8f6a'], [-40, -330, 130, 95, '#5a9c86'], [95, -290, 105, 62, '#4a9670'], [190, -340, 120, 88, '#6aa695'], [260, -150, 90, 60, '#3f8f6a'], [-230, -120, 80, 52, '#3f8f6a']]) {
+      const g = new THREE.ConeGeometry(r, h, 40, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.16 * Math.sin(a * 5 + x) + 0.09 * Math.sin(a * 11 + p.getY(i) * 0.12); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); const m = new THREE.Mesh(g, mat(c)); m.position.set(x, h / 2 - 6, z); S.add(m); }
+    // suelo: césped y camino de tierra
+    const cesped = new THREE.Mesh(new THREE.PlaneGeometry(260, 90, 60, 20), claro(mat('#ffffff', { map: tex('assets/tex/pasto.jpg', 60) }), 1.7, 2.3, 1.0)); cesped.rotation.x = -Math.PI / 2; cesped.position.z = -8; cesped.receiveShadow = true; S.add(cesped);
+    const sh = new THREE.Shape(); sh.moveTo(-90, -2.3); for (let x = -90; x <= 90; x += 0.6) sh.lineTo(x, -2.3 + 0.22 * Math.sin(x * 1.7) + 0.13 * Math.sin(x * 4.1)); for (let x = 90; x >= -90; x -= 0.6) sh.lineTo(x, 2.4 + 0.22 * Math.sin(x * 1.3 + 1) + 0.13 * Math.sin(x * 3.7));
+    const tt = tex('assets/tex/suelo.jpg', 0.28), camino = new THREE.Mesh(new THREE.ShapeGeometry(sh), claro(mat('#ffffff', { map: tt }), 3.6, 2.7, 1.9)); camino.rotation.x = -Math.PI / 2; camino.position.y = 0.015; camino.receiveShadow = true; S.add(camino);
+    const usar = {}, N = ['entorno/flamboyan', 'entorno/bambu', 'entorno/palma_sierra', 'entorno/palma_sierra_joven', 'entorno/heliconia', 'entorno/pasto', 'entorno/roca_musgo_a', 'entorno/roca_musgo_b', 'entorno/helecho_suelo', 'entorno/bromelia', 'mapa/casita', 'edificios/bohio_puntiagudo_hd', 'edificios/bohio_redondo_hd', 'edificios/torre_vigia_hd', 'entorno/tronco_caido'];
+    await Promise.all(N.map(async n => { const m = await carga(n); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; for (const x of [].concat(o.material)) { x.vertexColors = false; if (x.map) x.map.anisotropy = 8; } } });
+      const b = new THREE.Box3().setFromObject(m), g = new THREE.Group(); m.position.y -= b.min.y; g.add(m); usar[n.split('/')[1]] = g; g.userData.t = b.getSize(V()); }));
+    const u = (n, x, z, s, r, y) => pon(usar[n].clone(true), x, y || 0, z, s, r);
+    const alto = (n, h) => h / usar[n].userData.t.y;
+    u('casita', -7, -9.5, 1.15, 0.15); u('bohio_puntiagudo_hd', 5.5, -11, alto('bohio_puntiagudo_hd', 6.2), 0.4); u('bohio_redondo_hd', 18, -10, alto('bohio_redondo_hd', 5), -0.3); u('torre_vigia_hd', 29, -15, alto('torre_vigia_hd', 10), 0.6); u('casita', -23, -11, 1.1, -0.1);
+    for (const [n, x, z, s, r] of [['flamboyan', -1.2, -7.4, 0.85, 0.5], ['flamboyan', 12, -8.5, 0.95, 2.1], ['flamboyan', -15, -8, 0.9, 1], ['flamboyan', 24, -7.5, 0.8, 3], ['palma_sierra', 1.5, -15, 1.25, 0], ['palma_sierra', 9, -16, 1.4, 1], ['palma_sierra', -11.5, -15, 1.3, 2], ['palma_sierra', 22, -14, 1.2, 1], ['palma_sierra', -4.2, -17, 1.5, 4], ['palma_sierra', 14.5, -13, 1.1, 2.4], ['bambu', -19, -14, 1, 0], ['bambu', 33, -10, 1.1, 1], ['palma_sierra_joven', 3.6, -5.6, 0.7, 1], ['palma_sierra', 8.5, 7.5, 1, 2], ['flamboyan', 1, 10, 0.9, 2], ['palma_sierra', -8, 9, 1.1, 0]]) viento.push(u(n, x, z, s, r));
+    let i = 0; for (let x = -26; x < 34; x += 1.15) { const r = Math.sin(x * 12.9) * 0.5 + 0.5, r2 = Math.sin(x * 7.3) * 0.5 + 0.5, n = ['heliconia', 'helecho_suelo', 'bromelia', 'pasto', 'roca_musgo_a', 'heliconia', 'roca_musgo_b', 'helecho_suelo'][i++ % 8]; u(n, x, -3 - r * 1.6, 0.7 + r2 * 0.5, r * 6); u('pasto', x + 0.5, -2.75 - r2, 1, r2 * 6); u('pasto', x + 0.2, 2.9 + r2 * 0.8, 1, r * 6); if (i % 3 === 0 && (x < -9 || x > 7)) u(['bromelia', 'helecho_suelo', 'roca_musgo_b'][i % 9 / 3 | 0] || 'bromelia', x, 3.4 + r, 0.8, r * 6); }
+  }
+
+  // ---- la torre: tres canastas, cocos, guineos y tela; se dobla por capas ----
+  const torre = []; const cuelga = new THREE.Group(); S.add(cuelga);
+  function construirTorre() {
+    const mimbre = mat('#b8763a', { roughness: 0.9 }), borde = mat('#8a5226', { roughness: 0.9 }), coco = mat('#6b3f22', { roughness: 0.95 }), verde = mat('#8fc23a', { roughness: 0.5 }), tela = mat('#19b3b0', { roughness: 0.85, side: THREE.DoubleSide }), soga = mat('#d8b276', { roughness: 0.95 });
+    const M = (g, m, p, o) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; if (o) x.position.set(...o); p.add(x); return x; };
+    const canasta = (r, h) => { const g = new THREE.Group(); M(new THREE.CylinderGeometry(r, r * 0.8, h, 28, 1), mimbre, g, [0, h / 2, 0]);
+      for (let k = 0; k < 4; k++) M(new THREE.TorusGeometry(r * (0.82 + 0.18 * k / 3) + 0.012, 0.02, 6, 30), k === 3 ? borde : mimbre, g, [0, 0.03 + (h - 0.03) * k / 3, 0]).rotation.x = Math.PI / 2;
+      for (let k = 0; k < 18; k++) { const a = k / 18 * 6.283, e = M(new THREE.CylinderGeometry(0.014, 0.014, h, 5), borde, g, [Math.cos(a) * r * 0.92, h / 2, Math.sin(a) * r * 0.92]); e.rotation.set(Math.sin(a) * 0.2 * r / h * 0.6, 0, -Math.cos(a) * 0.2 * r / h * 0.6); } return g; };
+    for (let n = 0; n < 3; n++) { const g = canasta(0.46 - n * 0.035, 0.26); S.add(g); torre.push({ g, h: 0.42 });
+      const r = 0.46 - n * 0.035;
+      if (n === 0) for (let k = 0; k < 8; k++) M(new THREE.SphereGeometry(0.15, 16, 12), coco, g, [Math.cos(k / 8 * 6.283) * r * 0.66, 0.3, Math.sin(k / 8 * 6.283) * r * 0.66]);
+      if (n === 1) for (let k = 0; k < 11; k++) { const b = M(new THREE.TorusGeometry(0.24, 0.052, 8, 12, 1.7), verde, g, [Math.cos(k / 11 * 6.283) * r * 0.55, 0.16, Math.sin(k / 11 * 6.283) * r * 0.55]); b.rotation.set(0, -k / 11 * 6.283 + 0.4, 0.7); b.scale.z = 0.95; }
+      if (n === 2) { const t = M(new THREE.SphereGeometry(r * 1.1, 32, 14, 0, 6.283, 0, 1.75), tela, g, [0, 0.2, 0]); t.scale.y = 0.5; const p = t.geometry.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) < 0.12) { const a = Math.atan2(p.getZ(k), p.getX(k)); p.setY(k, p.getY(k) - 0.09 * Math.sin(a * 9) - 0.06); p.setX(k, p.getX(k) * 1.05); p.setZ(k, p.getZ(k) * 1.05); } t.geometry.computeVertexNormals(); M(new THREE.TorusKnotGeometry(0.06, 0.022, 40, 6), soga, g, [0, 0.49, 0]); }
+    }
+  }
+
+  // ---- Chispa: piezas del juego, con piernas que doblan, orejas, ojos y cejas sueltos ----
+  let ch, chispa, publico = [];
+  async function crearChispa() {
+    const m = await carga('personajes/chispa'), nod = {}; m.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; if (o.name && !nod[o.name]) nod[o.name] = o; });
+    for (const n of ['Rig', 'Cabeza', 'HombroL', 'HombroR', 'ColaPivote']) { const o = nod[n]; o.quaternion.identity(); if (n !== 'Rig') { const h = o.children.find(c => Math.abs(c.position.y) > 1e-3); if (h) o.position.copy(h.position).negate(); } }
+    const piv = (n, x, y, z) => { const o = nod[n], g = new THREE.Group(), p = o.parent; g.position.set(x + o.position.x, y + o.position.y, z + o.position.z); p.add(g); g.add(o); o.position.set(-x, -y, -z); return g; };
+    const P = { orL: piv('OrejaL', 1.5, 9.5, 0), orR: piv('OrejaR', -1.5, 9.5, 0), ojL: piv('OjoL', 1.55, 7.35, 1.8), ojR: piv('OjoR', -1.46, 7.35, 1.8), brL: piv('brL', 1.55, 7.35, 1.8), brR: piv('brR', -1.46, 7.35, 1.8), ceL: piv('CejaL', 1.5, 8, 1.8), ceR: piv('CejaR', -1.5, 8, 1.8), len: piv('Lengua', 0, 6.1, 1.9) };
+    const hombro = (n, sg) => { const o = nod[n], g = new THREE.Group(); o.parent.add(g); g.position.set(sg * 1.3, 4.85, 0); o.position.sub(g.position); g.add(o); return g; }; const HL = hombro('HombroL', 1), HR = hombro('HombroR', -1);
+    const piel = []; for (const n of ['Cuerpo', 'Rodillera1', 'Rodillera2']) nod[n].traverse(o => { if (o.isMesh) { o.geometry = o.geometry.clone(); let a = o.geometry.attributes.position; const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } o.geometry.setAttribute('position', new THREE.BufferAttribute(f.slice(), 3)); piel.push([o, f]); } });
+    m.scale.setScalar(1); nod.Rig.scale.setScalar(1); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), ESC = 1.12 / (bb.max.y - bb.min.y);
+    const raiz = new THREE.Group(), giro = new THREE.Group(); giro.add(m); { const c = 0.45 * (bb.max.y - bb.min.y); m.position.y = -c; giro.position.y = c; } const esc = new THREE.Group(); esc.add(giro); esc.scale.setScalar(ESC); raiz.add(esc); S.add(raiz);
+    return { raiz, giro, esc, ESC, nod, P, HL, HR, pierna(l, r) { // l, r: [cadera, rodilla]
+      const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+      for (const [o, f] of piel) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let x = f[i * 3], y = f[i * 3 + 1], z = f[i * 3 + 2]; if (y < 2.75) { const wl = ss(-0.12, 0.12, x), A = l[0] * wl + r[0] * (1 - wl), B = l[1] * wl + r[1] * (1 - wl);
+        const k = B * ss(1.55, 0.95, y) , cy = 1.25; let dy = y - cy, dz = z; let c = Math.cos(k), s = Math.sin(k); y = cy + dy * c - dz * s; z = dy * s + dz * c;
+        const h = A * ss(2.7, 1.7, f[i * 3 + 1]); dy = y - 2.4; c = Math.cos(h); s = Math.sin(h); dz = z; y = 2.4 + dy * c - dz * s; z = dy * s + dz * c; } else { const ax = Math.abs(x), w = ss(1.1, 1.28, ax) * ss(5.5, 4.4, y); if (w > 0) { const g = x > 0 ? HL : HR; ve.set(x, y, z).sub(g.position).applyQuaternion(qi.identity().slerp(g.quaternion, w)).add(g.position); x = ve.x; y = ve.y; z = ve.z; } } p.setXYZ(i, x, y, z); } p.needsUpdate = true; o.geometry.computeVertexNormals(); } } };
+  }
+
+  // ---- polvo ----
+  const ve = V(), qi = new THREE.Quaternion(); const polvo = []; const cp = document.createElement('canvas'); cp.width = cp.height = 64; { const g = cp.getContext('2d'), d = g.createRadialGradient(32, 32, 2, 32, 32, 31); d.addColorStop(0, 'rgba(255,240,212,1)'); d.addColorStop(0.45, 'rgba(250,226,186,.75)'); d.addColorStop(1, 'rgba(245,215,170,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); } const tp = new THREE.CanvasTexture(cp);
+  for (let i = 0; i < 70; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tp, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; S.add(m); polvo.push({ m, t: 9 }); }
+  let ip = 0; const nube = (x, y, z, n, f) => { for (let i = 0; i < n; i++) { const p = polvo[ip++ % polvo.length], a = i / n * 6.283 + ip; p.t = 0; p.p = V(x + Math.cos(a) * 0.12, y + 0.06, z + Math.sin(a) * 0.12); p.v = V(Math.cos(a) * f, 0.5 + 0.5 * f * Math.abs(Math.sin(a * 2.3)), Math.sin(a) * f * 0.7); p.s = 0.6 + 0.5 * Math.abs(Math.sin(a * 5)); } };
+
+  // ================= LA ESCENA (segundos) =================
+  const FIN = 6.0, T = { frena: 1.35, mira: 2.0, malicia: 2.55, engancha: 3.33, lanza: 3.45, cae: 4.3, sale: 4.75 };
+  const CORTES = [0, 1.3, 1.95, 2.5, 3.1, 4.72];
+  const vx = t => K(t, [0, -6.4], [1.35, -0.2, 'l'], [1.62, 0.45, 'o'], [3.1, 0.45], [3.23, 0.2], [3.34, 1.2, 'i'], [3.5, 1.12], [4.1, 0.95], [4.62, 0.95], [4.8, 0.75], [6.1, 8.1, 'l']);
+  const vVel = t => (vx(t + 0.01) - vx(t - 0.01)) / 0.02;
+  const muelle = (w, z) => ({ x: 0, v: 0, w, z, paso(f, dt) { const n = 6; for (let i = 0; i < n; i++) { this.v += (-this.w * this.w * this.x - 2 * this.z * this.w * this.v + f) * dt / n; this.x += this.v * dt / n; } return this.x; } });
+  const inc = muelle(9, 0.16), inc2 = muelle(7, 0.14), aplasta = muelle(26, 0.18), agacha = muelle(20, 0.32); let velAnt = null, cayo = false, frenada = false, fasePrev = 0;
+  const pasos = [];
+  const _p = V(), _p2 = V(), ini = V(); let topeTorre = V(), baseTorre = V();
+
+  function paso(t, dt) {
+    // --- Vittata ---
+    const v = vVel(t), a = velAnt == null ? 0 : (v - velAnt) / dt; velAnt = v; const aT = t > 3 && t < 4.6 ? THREE.MathUtils.clamp(a, -14, 14) * 0.35 : a; const corre = v > 0.8 && (t < 2 || t > 4.6);
+    const r = ch.root; r.position.set(vx(t), 0, 0);
+    ch.speed = corre ? 3.1 : 0; ch.gait = corre ? 1.2 : 0; ch.wingMode = corre ? 'walk' : 'idle'; ch.blinkIn = 9; ch.lookIn = 9; ch.lookGoal = [0, 0];
+    ch.expression = t < 1.35 ? 'fight' : t < 2.5 ? 'surprised' : t < 3.35 ? 'angry' : t < 4.3 ? 'happy' : t < 4.55 ? 'scared' : 'happy';
+    ch.mouth = K(t, [1.33, 0], [1.42, 0.7], [1.9, 0.25], [2.5, 0], [3.3, 0], [3.42, 0.75], [3.9, 0.3], [4.22, 0.2], [4.3, 1], [4.6, 0.35], [6, 0.7]);
+    if (corre && !ch.current_w) { ch.play('Walk'); ch.current_w = 1; } if (!corre && ch.current_w) { ch.play('Idle'); ch.current_w = 0; }
+    ch.update(dt / 2); ch.update(dt / 2);
+    const B = ch.bones, rot = (b, x, k) => B[b] && ch.rot(B[b], x, k);
+    // giro del cuerpo: perfil al correr; un poco hacia cámara al lanzar
+    r.rotation.y = Math.PI / 2 + K(t, [1.2, 0], [1.6, 0], [3.1, 0], [3.2, -0.55], [3.35, 0.35, 'i'], [3.5, 0.2], [4.2, 0], [4.7, 0]);
+    const rebote = corre ? Math.abs(Math.sin(ch.ph || 0)) : 0;
+    const ag = agacha.paso(0, dt); r.position.y = 0.07 * rebote * (corre ? 1 : 0) + K(t, [3.1, 0], [3.28, -0.02], [3.42, 0.22, 'o'], [3.62, 0, 'i']);
+    const est = 1 + ag + K(t, [1.35, 0], [1.5, -0.1], [1.75, 0], [3.1, 0], [3.28, -0.17], [3.42, 0.14, 'o'], [3.7, 0]) + (corre ? 0.05 * (rebote - 0.5) : 0);
+    r.scale.set(1 / Math.sqrt(est), est, 1 / Math.sqrt(est)).multiplyScalar(ch.escala);
+    rot('espalda1', 'x', K(t, [0, 0.22], [1.33, 0.22], [1.48, -0.38], [1.85, 0], [3.1, 0], [3.28, 0.3], [3.44, -0.3, 'o'], [3.9, 0], [4.6, 0], [4.85, 0.25]));
+    rot('cabeza', 'z', K(t, [2.5, 0], [2.72, 0.2, 'b'], [3.05, 0.2], [3.2, 0])); rot('cabeza', 'x', K(t, [2.5, 0], [2.7, 0.22], [2.95, 0.22], [3.05, 0.05], [3.45, 0], [3.6, -0.32], [4.2, -0.32], [4.35, 0.1]));
+    // alas: las dos arriba sujetando la torre; la derecha baja, engancha y lanza
+    const alza = 2.45 + 0.07 * Math.sin((ch.ph || 0) * 2) + 0.15 * inc.x, der = K(t, [3.02, 1], [3.2, 0.12], [3.36, 0.42], [3.47, 1.12, 'o'], [3.8, 1]);
+    rot('armL1', 'z', alza); rot('armL1001', 'z', -alza * der); rot('armL2', 'x', -0.35); rot('armL2001', 'x', -0.35);
+    rot('armL1001', 'x', K(t, [3.02, 0], [3.2, 0.9], [3.35, -1.25, 'i'], [3.47, -0.8], [3.8, 0]));
+    r.updateMatrixWorld(true);
+    // --- torre ---
+    const l1 = inc.paso(-aT * 1.5, dt), l2 = inc2.paso(-aT * 1.1 + 24 * (l1 - inc2.x), dt); let ap = aplasta.paso(0, dt);
+    B.cabeza001.getWorldPosition(_p); const tope = ch.anchors && B.mount_head_top ? B.mount_head_top.getWorldPosition(_p2) : _p; baseTorre.copy(tope); baseTorre.y += ch.tope || -0.07;
+    let x = baseTorre.x, y = baseTorre.y, z = baseTorre.z, ang = 0; const temb = K(t, [1.5, 0], [1.7, 0.05], [2.4, 0.015], [3.1, 0]) * Math.sin(t * 21);
+    torre.forEach((c, i) => { ang = -THREE.MathUtils.clamp(l1 * (0.35 + 0.3 * i) + l2 * 0.3 * i, -0.62, 0.62) + temb * i; const h = c.h * Math.max(0.45, 1 + ap); c.g.position.set(x, y, z); c.g.rotation.set(0.03 * Math.sin(t * 13 + i), i * 0.6, ang, 'ZXY'); const an = 1 / Math.sqrt(Math.max(0.45, 1 + ap)); c.g.scale.set(an, Math.max(0.45, 1 + ap), an); x -= Math.sin(ang) * h; y += Math.cos(ang) * h; });
+    topeTorre.set(x, y, z); const angTope = ang;
+    // --- Chispa ---
+    const C = chispa, P = C.P, N = C.nod; const antes = t < T.lanza;
+    const cx = K(t, [0, -8.6], [1.18, 1.1, 'l'], [1.55, 2.35, 'o'], [2.6, 2.35], [2.95, 1.98]), cz = K(t, [0, 1.25], [0.8, 1.3], [1.3, 0.1]);
+    let px = cx, py = 0, pz = cz, ry = K(t, [1.15, Math.PI / 2], [1.4, -Math.PI / 2 + 0.0, 'o']), rx = 0, corr = t < 1.2 ? 1 : 0, f = t * 27;
+    if (t < T.lanza) ini.set(px, 0, pz);
+    if (t >= T.engancha && t < T.lanza) { const m = B.armL3001.getWorldPosition(_p), k = E.io((t - T.engancha) / (T.lanza - T.engancha)); px += (m.x + 0.12 - px) * k; py = Math.max(0, m.y - 0.62) * k; pz += (m.z - pz) * k; rx = -0.5 * k; ini.set(px, py, pz); }
+    const u = (t - T.lanza) / (T.cae - T.lanza), vuelo = u >= 0 && u < 1;
+    if (vuelo) { const uu = K(u, [0, 0], [0.36, 0.5, 'o'], [0.62, 0.54, 'l'], [1, 1, 'i']); px = ini.x + (topeTorre.x - ini.x) * uu; pz = ini.z * (1 - uu) + K(u, [0, 0], [0.12, 0.75, 'o'], [0.3, 0.7], [0.75, 0]); py = ini.y + (topeTorre.y - 0.24 - ini.y) * uu + 4 * uu * (1 - uu) * 1.45; rx = -0.5 - K(u, [0, 0], [0.36, 5.783, 'o'], [1, 5.783]); ry = K(u, [0, -Math.PI / 2], [0.3, 0]); if (rx < -6.28) rx = 0; }
+    if (t >= T.cae) { px = topeTorre.x; py = topeTorre.y - 0.24; pz = 0; if (!cayo) { cayo = true; aplasta.v = -11; agacha.v = -5.2; inc.v += 1.6; } ry = K(t, [4.6, 0], [4.72, Math.PI / 2 - 0.25]); }
+    C.raiz.position.set(px, py + (corr ? Math.abs(Math.sin(f)) * 0.13 : 0), pz); C.raiz.rotation.set(0, ry, t >= T.cae ? angTope * 0.8 : 0); C.giro.rotation.x = rx + K(t, [0, 0.35], [1.15, 0.35], [1.32, -0.45, 'o'], [1.6, 0], [T.cae, 0]);
+    let es = 1 + K(t, [1.2, 0], [1.42, -0.12], [1.62, 0.08], [1.75, 0], [2.0, 0], [2.3, -0.1], [3.2, -0.06], [3.36, 0.35], [3.6, 0], [4.1, 0.22], [4.25, 0.1], [4.29, -0.42], [4.42, 0.2], [4.55, -0.06], [4.65, 0]);
+    C.esc.scale.set(C.ESC / Math.sqrt(es), C.ESC * es, C.ESC / Math.sqrt(es));
+    const sent = t >= T.cae ? 1 : 0, vuela = t >= T.lanza && !sent, pq = t > 3.76 && t < 4.04 ? 0.08 : 0.9, s = Math.sin(f);
+    
+    // brazos: corre, «¡espera!» con los dos abiertos, se le caen al mirar arriba, vuela agitándolos, se agarra
+    const abre = K(t, [1.15, 0], [1.4, 1, 'b'], [2.0, 1], [2.2, 0.08], [3.32, 0.08], [3.45, 1.35], [3.74, 1.35], [3.84, 0.6], [4.02, 0.6], [4.1, 1.5]), agita = vuela ? Math.sin(t * 41) * (t > 3.76 && t < 4.04 ? 0.06 : 0.45) : t > 1.4 && t < 2 ? Math.sin(t * 26) * 0.16 : 0;
+    C.HL.rotation.set(corr ? -s * 1.3 : sent ? -0.9 : -0.5 * abre, 0, corr ? 0.25 : sent ? 0.7 : 1.6 * abre + agita); C.HR.rotation.set(corr ? s * 1.3 : sent ? -0.9 : -0.5 * abre, 0, corr ? -0.25 : sent ? -0.7 : -1.6 * abre - agita);
+    if (corr) C.pierna([s * 0.95, 0.5 + 0.5 * s], [-s * 0.95, 0.5 - 0.5 * s]); else if (vuela) C.pierna([Math.sin(t * 34) * pq, 0.5], [-Math.sin(t * 34) * pq, 0.5]); else if (sent) C.pierna([-1.35 + 0.1 * Math.sin(t * 17), 0.35], [-1.35 - 0.1 * Math.sin(t * 17), 0.35]); else C.pierna([K(t, [1.2, -0.7], [1.6, -0.12]), 0], [K(t, [1.2, 0.35], [1.6, 0.12]), 0]);
+    const arriba = K(t, [1.95, 0], [2.18, -0.42, 'b'], [3.1, -0.3], [3.3, 0], [3.76, 0], [3.86, 0.5, 'b'], [4.0, 0.5], [4.1, -0.25], [4.45, 0], [4.55, 0.25], [4.75, 0]);
+    N.Cabeza.rotation.set(arriba + (corr ? -0.2 + 0.06 * s : 0), K(t, [4.3, 0], [4.42, 0.5], [4.56, -0.5], [4.7, 0]), K(t, [1.4, 0], [1.6, 0.12], [1.95, 0], [2.3, 0], [2.36, 0.05], [2.44, -0.05]));
+    const or = K(t, [0, -0.5], [1.2, -0.5], [1.42, 0.35, 'b'], [2.0, 0], [2.25, -1.0], [3.3, -1.0], [3.4, 0.9], [4.2, -0.9], [4.35, 0.7], [4.6, 0]); P.orL.rotation.set(or, 0, -0.35 * Math.max(0, -or)); P.orR.rotation.set(or, 0, 0.35 * Math.max(0, -or));
+    const oj = K(t, [1.95, 1], [2.12, 1.45, 'b'], [3.3, 1.35], [3.45, 1.6], [4.2, 1.6], [4.27, 0.1], [4.4, 1.3], [5, 1]) * (Math.abs(t - 2.36) < 0.045 || Math.abs(t - 5.3) < 0.05 ? 0.12 : 1); for (const o of [P.ojL, P.ojR, P.brL, P.brR]) o.scale.set(Math.min(1.25, 0.6 + 0.4 * oj), oj, 1);
+    const ce = K(t, [1.95, 0], [2.12, 0.5, 'b'], [4.2, 0.6], [4.6, 0.1]); P.ceL.position.y = P.ceL.userData.y + ce; P.ceR.position.y = P.ceR.userData.y + ce; P.ceL.rotation.z = -0.5 * ce; P.ceR.rotation.z = 0.5 * ce;
+    P.len.rotation.x = corr || sent ? -0.5 - 0.4 * Math.sin(f * 1.3) : 0; P.len.scale.setScalar(t > 1.9 && t < 4.3 ? 0.01 : 1); N.ColaPivote.rotation.set(0, corr || t > 4.6 ? Math.sin(t * 24) * 0.5 : 0, 0); if (t > 2.1 && t < 3.3) N.ColaPivote.rotation.x = -0.9;
+    // --- público: cotorras del juego que se apartan y siguen con la vista ---
+    publico.forEach((p, i) => { const c = p.c, dx = vx(t) - p.x, sus = p.salta != null ? K(t, [p.salta, 0], [p.salta + 0.16, 1, 'o'], [p.salta + 0.42, 0, 'i']) : 0;
+      c.root.position.set(p.x + (p.dx || 0) * K(t, [p.salta || 0, 0], [(p.salta || 0) + 0.4, 1]), sus * 0.75, p.z); c.blinkIn = 9; c.airborne = sus > 0.05; c.wingMode = sus > 0.05 ? 'flap' : 'idle';
+      c.expression = sus > 0 || (t > 3.4 && t < 4.4) ? 'surprised' : i % 2 ? 'curious' : 'happy'; c.mouth = (t > 3.4 && t < 4.5) || sus > 0 ? 0.6 : null; c.lookAt = t > 3.3 && t < 4.5 ? C.raiz.position : ch.root.position.clone().setY(1.2); c.update(dt); c.root.updateMatrixWorld(true); });
+    // --- polvo ---
+    if (corre) { const f2 = Math.floor((ch.ph || 0) / Math.PI); if (f2 !== fasePrev) { fasePrev = f2; pasos.push(+t.toFixed(3)); nube(vx(t) - 0.1, 0, 0.1, 4, 0.7); } }
+    if (corr && Math.floor(t * 9) !== Math.floor((t - dt) * 9)) nube(cx - 0.2, 0, cz, 3, 0.7);
+    if (t > 1.2 && t < 1.6) nube(cx + 0.15, 0, cz, 2, 0.9); if (t > 1.36 && t < 1.6) nube(vx(t) + 0.25, 0, 0, 2, 0.9); if (t >= T.cae && t < T.cae + dt) nube(vx(t), 0, 0, 14, 1.8);
+    for (const p of polvo) { p.t += dt; const u = p.t / 0.6; p.m.visible = u < 1; if (u < 1) { p.p.addScaledVector(p.v, dt); p.v.multiplyScalar(0.9); p.m.position.copy(p.p); p.m.scale.setScalar(p.s * (0.16 + 0.42 * E.o(u))); p.m.material.opacity = 0.6 * (1 - u); } }
+    viento.forEach((o, i) => { o.rotation.z = 0.012 * Math.sin(t * 2.2 + i * 1.7); });
+    // --- cámara ---
+    const X = vx(t), ch1 = Math.max(0, 1 - Math.abs(t - T.cae - 0.03) / 0.2) * (t >= T.cae ? 1 : 0), tem = (k, w) => k * Math.sin(t * w), mano = 0.012;
+    let pc, mc, fov = 40; const top = C.raiz.position;
+    if (t < CORTES[1]) { const u = t / CORTES[1]; pc = V(X + 1.9 - 1.1 * u, 0.5 + 0.2 * u, 4.7 - 0.6 * u); mc = V(X - 0.05 + 0.25 * u, 1.42, 0); fov = 42; }
+    else if (t < CORTES[2]) { const u = (t - CORTES[1]) / (CORTES[2] - CORTES[1]); pc = V(4.5 - 0.35 * u, 0.75, 1.25 - 0.15 * u); mc = V(0.9, 1.35 + 0.1 * u, 0.1); fov = 46; }
+    else if (t < CORTES[3]) { const u = (t - CORTES[2]) / (CORTES[3] - CORTES[2]); pc = V(0.95 + 0.2 * u, 1.35 + 0.15 * u, 0.95); mc = V(2.35, 0.78, 0.1); fov = 42 - 7 * E.o(u); }
+    else if (t < CORTES[4]) { const u = (t - CORTES[3]) / (CORTES[4] - CORTES[3]); pc = V(2.75 - 0.3 * E.io(u), 1.0, 0.75 - 0.1 * u); mc = V(0.55, 1.1, 0.02); fov = 38 - 7 * E.o(u); }
+    else if (t < CORTES[5]) { const y = K(t, [3.1, 1.35], [3.35, 1.4], [3.72, 3.0, 'o'], [3.95, 3.0], [4.27, 2.2, 'i'], [4.7, 1.95]); pc = V(1.35 + 0.2 * (t - 3.1), 0.85 + 0.1 * (t - 3.1), 5.6 - 0.5 * (t - 3.1)); mc = V(1.12 - 0.12 * E.io(Math.min(1, (t - 3.1) / 1.2)), y, 0); fov = 43; }
+    else { const u = (t - CORTES[5]) / (FIN - CORTES[5]); pc = V(6.8 + 0.7 * u, 0.42 + 0.1 * u, 1.05); mc = V(Math.min(X + 0.3, 5.7 + 2 * u), 1.75 + 0.45 * u, 0.0); fov = 46; }
+    pc.x += tem(mano, 5.1); pc.y += tem(mano, 6.7) + 0.09 * ch1 * Math.sin(t * 70); mc.y += 0.06 * ch1 * Math.cos(t * 62);
+    cam.position.copy(pc); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(mc); cam.rotation.z += K(t, [1.3, 0], [1.31, -0.05], [1.94, 0], [4.72, 0], [4.73, 0.04], [6, -0.03]);
+    sol.target.position.set(mc.x, 0, mc.z); sol.position.set(mc.x + 7, 14, 9);
+  }
+
+  const lienzo = document.createElement('canvas'); lienzo.width = W; lienzo.height = H; const cx2 = lienzo.getContext('2d');
+  window.BORRADOR = { ver: () => { const b = new THREE.Box3().setFromObject(chispa.raiz), v = o => o.toArray().map(x => +x.toFixed(2)); return { min: v(b.min), max: v(b.max), pos: v(chispa.raiz.position), giro: chispa.giro.rotation.x, esc: v(chispa.esc.scale), cam: v(cam.position), tope: v(topeTorre) }; },
+    FIN, CORTES, pasos, async listo() {
+      await escenario(); construirTorre(); await AVCharacter.preloadRopa();
+      const ave = async (e, look) => { const c = await AVCharacter.create(); S.add(c.root); c.applyLook({ species: e, accessories: look || {} }); if (AVE.pieles.tiene(e)) await AVE.pieles.aplicar(c, e); await AVE.pieles.listo(c); c.root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); return c; };
+      ch = await ave('vittata'); let b = new THREE.Box3().setFromObject(ch.root); ch.escala = ch.root.scale.x; ch.root.updateMatrixWorld(true);
+      const alt = b.max.y - b.min.y; this.info = { alto: alt, escala: ch.escala, huesos: Object.keys(ch.bones).length };
+      chispa = await crearChispa(); for (const n of ['ceL', 'ceR']) chispa.P[n].userData.y = chispa.P[n].position.y;
+      for (const [e, x, z, ry, o] of [['versicolor', -2.6, -1.75, 0.2, { salta: 0.5 }], ['oratrix', 2.2, -2.3, -0.3, {}], ['imperialis', 7.4, -2.2, -0.8, {}], ['guildingii', 5.4, -1.35, -0.7, { salta: 5.35, dx: 0.3 }], ['albifrons', -4.6, -2.0, 0.4, {}]]) { const c = await ave(e); c.root.rotation.y = ry; publico.push(Object.assign({ c, x, z }, o)); }
+      await new Promise(r => setTimeout(r, 1500)); return this.info; },
+    // cuadro n a 24 fps; con «muestras» > 1 promedia el obturador (180°) para el barrido de movimiento
+    cuadro(n, muestras, pinta) { const m = muestras || 1, dt = 1 / 24 / 2 / m; const sub = [];
+      paso(n / 24 - 1 / 48, 1 / 48); for (let i = 0; i < m; i++) { paso(n / 24 + i * dt, dt); if (pinta) { S.updateMatrixWorld(true); R.render(S, cam); cx2.globalAlpha = 1 / (i + 1); cx2.drawImage(R.domElement, 0, 0); } }
+      return pinta ? lienzo.toDataURL('image/jpeg', 0.95) : ''; },
+  };
+})();
+</script></body></html>

@@ -109,3 +109,11 @@ V2: A + toma 3 vieja + C, 12,3 s. Le falta que se vea cómo sube Tuerca (toma B,
 
 ### V2 rechazada por Kelvin (26-dic). Producción en pausa
 «No está al nivel de una serie todavía… no me gusta para nada». Tampoco le gustó el video de la piragua, que se usó aquí como referencia por error. La toma B (Tuerca, job `985e4932-9e58-447d-bd13-b7288d47ffe9`) ya estaba enviada; no se monta ni se repite.
+
+## Ruta nueva: animar en 3D con el juego y usar la IA solo para el acabado (26-dic, en prueba)
+Kelvin: «parece totalmente AI, una imagen animada y ya» y «para eso tenemos cientos de elementos del juego… incluyendo usar las mismas cotorras». Aprobó armar un borrador 3D sin créditos.
+
+- **Escena:** `herramientas/borrador.html` (6 s, 6 cámaras, 24 fps). Vittata con su esqueleto, Chispa con piernas, brazos, orejas y ojos articulados por código, cinco cotorras de público, casitas, bohíos, palmas y flamboyanes del juego. Las canastas y el polvo se hicieron para la escena.
+- **Pintar:** `for i in 0 1 2 3; do node render_borrador.cjs <carpeta> 720 6 $i/4 & done` (unos 2 minutos). **Sonido:** `sonido_borrador.py`.
+- **Medido:** 0 % de cuadros quietos. Falta el juicio de Kelvin.
+- **Siguiente, solo si lo aprueba:** pasar el borrador como video guía por Seedance 2.6 con las fichas de cine. Cotizado: 35 créditos por 5 s a 720p, 240 por 15 s a 1080p. No se ha probado.
